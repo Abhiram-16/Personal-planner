@@ -1,15 +1,19 @@
 @import "tailwindcss";
 
-/* Design tokens. Light is the default; dark follows the system setting. */
+/* Design tokens: Warm stone. Light is the default; dark follows the system setting.
+   Base colours are fixed; the time-of-day glow is layered on top (Day 5). */
 :root {
   color-scheme: light;
-  --bg: #dcebf3;
-  --card: #ffffff;
-  --ink: #10202c;
-  --mute: #566876;
-  --line: #d3e0e8;
-  --far: #a9c3d6;
-  --peak: #3d5d78;
+  --bg: #ece6df;
+  --bg-glow: #f6f2ed;
+  --card: #fffdfa;
+  --card-frost: rgb(255 255 255 / 0.7);
+  --ink: #1d1a17;
+  --mute: #5f5850;
+  --line: #e0d8cf;
+  --far: #c8d2da;
+  --mid: #93a6b6;
+  --peak: #4a6378;
   --snow: #ffffff;
   --sun: #ffd27a;
   --acc: #ff6a3d;
@@ -28,14 +32,17 @@
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --bg: #0d1821;
-    --card: #152430;
-    --ink: #e6eef4;
-    --mute: #93a7b6;
-    --line: #24384a;
-    --far: #1f3344;
-    --peak: #33506a;
-    --snow: #cbd9e4;
+    --bg: #141110;
+    --bg-glow: #1c1816;
+    --card: #211d1a;
+    --card-frost: rgb(33 29 26 / 0.85);
+    --ink: #f1ebe5;
+    --mute: #aaa096;
+    --line: #322b26;
+    --far: #28323c;
+    --mid: #33465a;
+    --peak: #3d5368;
+    --snow: #d6dde3;
     --sun: #f2e6c4;
   }
 }
@@ -47,6 +54,7 @@
   --color-mute: var(--mute);
   --color-line: var(--line);
   --color-far: var(--far);
+  --color-mid: var(--mid);
   --color-peak: var(--peak);
   --color-snow: var(--snow);
   --color-sun: var(--sun);
@@ -61,7 +69,7 @@
 }
 
 body {
-  background: var(--bg);
+  background: radial-gradient(1100px 520px at 30% -12%, var(--bg-glow), transparent 70%), var(--bg);
   color: var(--ink);
   font-family: var(--font-sans);
   font-size: 16px;
