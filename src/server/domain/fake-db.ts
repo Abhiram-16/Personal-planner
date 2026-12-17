@@ -29,6 +29,10 @@ export function fakeDb(result: { data?: unknown; error?: { message: string } | n
       calls.push(["from", table]);
       return builder;
     },
+    rpc(fn: string, ...args: unknown[]) {
+      calls.push(["rpc", fn, ...args]);
+      return builder;
+    },
   } as unknown as SupabaseClient<Database>;
   return { db, calls };
 }
