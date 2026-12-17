@@ -12,7 +12,8 @@
     "test:watch": "vitest",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run build"
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run build",
+    "db:types": "supabase gen types typescript --remote --schema public > src/server/db/types.ts && prettier --write src/server/db/types.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
