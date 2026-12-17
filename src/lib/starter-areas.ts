@@ -1,4 +1,8 @@
-/** The life areas every new user starts with. Day 3 seeds these per user. */
+/**
+ * The starter life areas, shown on the Today shell until Day 4 reads areas
+ * from the database. The real per-user seed is seed_starter_planner() in
+ * supabase/migrations; keep the two in step.
+ */
 export const STARTER_AREAS = [
   { name: "Body", color: "#ff6a3d" },
   { name: "Mind", color: "#7a5af5" },
