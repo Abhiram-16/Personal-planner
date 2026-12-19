@@ -27,3 +27,17 @@ export function isDayString(value: string): boolean {
     date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day
   );
 }
+
+/**
+ * A day string as a readable date, such as "Friday, 18 December". It formats
+ * the date itself (in UTC, where the string's midnight lives), so the result
+ * never depends on the viewer's clock or time zone.
+ */
+export function formatDay(day: string, locale?: string): string {
+  return new Date(`${day}T00:00:00Z`).toLocaleDateString(locale, {
+    timeZone: "UTC",
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  });
+}

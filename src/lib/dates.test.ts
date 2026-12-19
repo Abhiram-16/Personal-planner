@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isDayString, localDate } from "@/lib/dates";
+import { formatDay, isDayString, localDate } from "@/lib/dates";
 
 describe("localDate", () => {
   // 2026-12-15 20:30 UTC
@@ -34,5 +34,12 @@ describe("isDayString", () => {
     "2026-12-15T00",
   ])("rejects %j", (value) => {
     expect(isDayString(value)).toBe(false);
+  });
+});
+
+describe("formatDay", () => {
+  it("names the day the string means, in any time zone", () => {
+    expect(formatDay("2026-12-18", "en-GB")).toBe("Friday 18 December");
+    expect(formatDay("2026-01-01", "en-GB")).toBe("Thursday 1 January");
   });
 });

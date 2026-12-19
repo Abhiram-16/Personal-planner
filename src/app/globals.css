@@ -18,6 +18,8 @@
   --sun: #ffd27a;
   --acc: #ff6a3d;
   --acc-ink: #ffffff;
+  /* How strongly the sky tints the page glow (set by the Today hero). */
+  --glow-mix: 55%;
 
   --area-1: #ff6a3d;
   --area-2: #1f9e8f;
@@ -44,6 +46,7 @@
     --peak: #3d5368;
     --snow: #d6dde3;
     --sun: #f2e6c4;
+    --glow-mix: 22%;
   }
 }
 
@@ -69,7 +72,19 @@
 }
 
 body {
-  background: radial-gradient(1100px 520px at 30% -12%, var(--bg-glow), transparent 70%), var(--bg);
+  background:
+    radial-gradient(
+      1100px 520px at 30% -12%,
+      color-mix(in srgb, var(--glow, var(--bg-glow)) var(--glow-mix), transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      900px 500px at 95% 0%,
+      color-mix(in srgb, var(--glow-2, var(--bg-glow)) calc(var(--glow-mix) * 0.7), transparent),
+      transparent 65%
+    ),
+    var(--bg);
+  min-height: 100vh;
   color: var(--ink);
   font-family: var(--font-sans);
   font-size: 16px;
@@ -137,6 +152,32 @@ h3 {
 @keyframes tick-pop {
   50% {
     transform: scale(1.15);
+  }
+}
+
+/* Date and day-type chips on the hero's sky: light glass, dark text at any hour. */
+.scene-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 0.6);
+  color: #10202c;
+  font-size: 14px;
+  font-weight: 600;
+  backdrop-filter: blur(6px);
+}
+
+.flag-rise {
+  animation: flag-rise 0.6s ease-out;
+}
+
+@keyframes flag-rise {
+  from {
+    opacity: 0;
+    translate: 0 12px;
   }
 }
 
