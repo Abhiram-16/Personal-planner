@@ -12,7 +12,7 @@ const item = (id: string, done = false): DayItem => ({
 
 const day: DayView = {
   date: "2026-12-18",
-  dayTypeId: null,
+  dayType: null,
   areas: [
     { id: "body", name: "Body", color: "#ff6a3d", items: [item("a"), item("b", true)] },
     { id: "mind", name: "Mind", color: "#7a5af5", items: [item("c")] },
