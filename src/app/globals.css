@@ -1,25 +1,15 @@
 @import "tailwindcss";
 
-/* Design tokens: Warm stone. Light is the default; dark follows the system setting.
-   Base colours are fixed; the time-of-day glow is layered on top (Day 5). */
+/* Theme colours (page, frame, cards, text, brand, mountain) come from
+   src/lib/theme.ts, written into <head> by the root layout and switched by
+   data-theme / data-palette / data-background on <html>. Only the colours
+   that never change with the theme live here. */
 :root {
-  color-scheme: light;
-  --bg: #ece6df;
-  --bg-glow: #f6f2ed;
-  --card: #fffdfa;
-  --card-frost: rgb(255 255 255 / 0.7);
-  --ink: #1d1a17;
-  --mute: #5f5850;
-  --line: #e0d8cf;
-  --far: #c8d2da;
-  --mid: #93a6b6;
-  --peak: #4a6378;
-  --snow: #ffffff;
-  --sun: #ffd27a;
-  --acc: #ff6a3d;
-  --acc-ink: #ffffff;
-  /* How strongly the sky tints the page glow (set by the Today hero). */
-  --glow-mix: 55%;
+  --acc: #ff6a3d; /* the climb: climber, trail steps, summit flags, progress */
+  --acc-ink: #1d1a17;
+  /* How strongly the sky tints the frame's glow (set by the Today hero). */
+  --glow-mix: 45%;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
 
   --area-1: #ff6a3d;
   --area-2: #1f9e8f;
@@ -31,31 +21,24 @@
   --area-8: #8a6d55;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
-    --bg: #141110;
-    --bg-glow: #1c1816;
-    --card: #211d1a;
-    --card-frost: rgb(33 29 26 / 0.85);
-    --ink: #f1ebe5;
-    --mute: #aaa096;
-    --line: #322b26;
-    --far: #28323c;
-    --mid: #33465a;
-    --peak: #3d5368;
-    --snow: #d6dde3;
-    --sun: #f2e6c4;
-    --glow-mix: 22%;
-  }
+:root[data-theme="dark"] {
+  --glow-mix: 20%;
 }
 
 @theme inline {
+  --color-page: var(--page);
   --color-bg: var(--bg);
   --color-card: var(--card);
+  --color-card2: var(--card2);
   --color-ink: var(--ink);
   --color-mute: var(--mute);
   --color-line: var(--line);
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-rail: var(--rail);
+  --color-rail-ink: var(--rail-ink);
+  --color-soft: var(--soft);
+  --color-soft-ink: var(--soft-ink);
   --color-far: var(--far);
   --color-mid: var(--mid);
   --color-peak: var(--peak);
@@ -64,38 +47,110 @@
   --color-acc: var(--acc);
   --color-acc-ink: var(--acc-ink);
 
-  --font-sans: var(--font-manrope), system-ui, sans-serif;
-  --font-heading: var(--font-sora), var(--font-manrope), sans-serif;
+  --font-sans: var(--font-urbanist), system-ui, sans-serif;
+  --font-heading: var(--font-urbanist), system-ui, sans-serif;
 
-  --radius-card: 20px;
-  --radius-hero: 22px;
+  --radius-card: 24px;
+  --radius-hero: 26px;
+  --radius-frame: 32px;
 }
 
 body {
-  background:
-    radial-gradient(
-      1100px 520px at 30% -12%,
-      color-mix(in srgb, var(--glow, var(--bg-glow)) var(--glow-mix), transparent),
-      transparent 70%
-    ),
-    radial-gradient(
-      900px 500px at 95% 0%,
-      color-mix(in srgb, var(--glow-2, var(--bg-glow)) calc(var(--glow-mix) * 0.7), transparent),
-      transparent 65%
-    ),
-    var(--bg);
+  background: var(--page);
   min-height: 100vh;
   color: var(--ink);
   font-family: var(--font-sans);
   font-size: 16px;
-  line-height: 1.55;
+  line-height: 1.5;
 }
 
 h1,
 h2,
 h3 {
   font-family: var(--font-heading);
+  font-weight: 600;
   line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+/* The app frame: one calm panel inset from the page. Edge to edge on phone. */
+.frame {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 100dvh;
+  background: var(--bg);
+}
+
+/* The sky's colours (set by the Today hero) glow softly at the top. */
+.frame::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background:
+    radial-gradient(
+      900px 420px at 40% -10%,
+      color-mix(in srgb, var(--glow, transparent) var(--glow-mix), transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      700px 380px at 95% 0%,
+      color-mix(in srgb, var(--glow-2, transparent) calc(var(--glow-mix) * 0.7), transparent),
+      transparent 65%
+    );
+}
+
+@media (width >= 64rem) {
+  .frame {
+    grid-template-columns: 84px minmax(0, 1fr);
+    min-height: calc(100dvh - 36px);
+    margin: 18px;
+    border-radius: 32px;
+    box-shadow:
+      0 40px 90px -50px rgb(30 40 50 / 0.45),
+      0 2px 6px rgb(30 40 50 / 0.05);
+  }
+}
+
+/* Cards: a soft shadow in light, a hairline in dark where shadows vanish. */
+.card {
+  border-radius: 24px;
+  background: var(--card);
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.03),
+    0 14px 30px -22px rgb(30 40 50 / 0.35);
+}
+
+:root[data-theme="dark"] .card {
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+/* Frosted glass on the mountain scene. Light at every hour, so its text is dark. */
+.glass {
+  border-radius: 18px;
+  background: rgb(255 255 255 / 0.72);
+  color: #16252e;
+  backdrop-filter: blur(10px);
+}
+
+/* A task row slides left to show its actions: swipe on touch, hover or
+   keyboard focus on laptop. */
+.row-item {
+  transition: transform 0.35s var(--ease);
+  touch-action: pan-y;
+}
+
+.row-wrap[data-open="true"] .row-item,
+.row-wrap:has(:focus-visible) .row-item {
+  transform: translateX(-56px);
+}
+
+@media (hover: hover) {
+  .row-wrap:hover .row-item {
+    transform: translateX(-56px);
+  }
 }
 
 :focus-visible {
@@ -153,21 +208,6 @@ h3 {
   50% {
     transform: scale(1.15);
   }
-}
-
-/* Date and day-type chips on the hero's sky: light glass, dark text at any hour. */
-.scene-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 32px;
-  padding: 0 12px;
-  border-radius: 9999px;
-  background: rgb(255 255 255 / 0.6);
-  color: #10202c;
-  font-size: 14px;
-  font-weight: 600;
-  backdrop-filter: blur(6px);
 }
 
 .flag-rise {
