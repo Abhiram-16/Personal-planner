@@ -1,15 +1,30 @@
-import { localDate } from "@/lib/dates";
+import { addDays, isDayString, localDate, weekOf } from "@/lib/dates";
 import { getCurrentProfile, requireContext } from "@/server/auth";
 import { getDay } from "@/server/domain/day";
+import { getProgress } from "@/server/domain/progress";
 import { Mountain } from "./Mountain";
 import { TodayBoard } from "./TodayBoard";
 
-/** Loads today, in the user's own time zone, and hands it to the interactive board. */
-export async function TodayList() {
+/** How far back saved progress is read, enough for any streak worth showing. */
+const HISTORY_DAYS = 400;
+
+/**
+ * Loads the day on screen (today, in the user's own time zone, unless the
+ * link names another date), its week, and the saved progress the streak
+ * needs, and hands them to the interactive board.
+ */
+export async function TodayList({ searchParams }: { searchParams: Promise<{ date?: unknown }> }) {
   const ctx = await requireContext();
   const profile = await getCurrentProfile();
-  const day = await getDay(ctx, { date: localDate(profile.timezone) });
-  return <TodayBoard day={day} name={profile.firstName} />;
+  const today = localDate(profile.timezone);
+  const { date: asked } = await searchParams;
+  const date = typeof asked === "string" && isDayString(asked) ? asked : today;
+
+  const week = weekOf(date);
+  const from = [addDays(today, -HISTORY_DAYS), week[0]!].sort()[0]!;
+  const to = [today, week[6]!].sort()[1]!;
+  const [day, history] = await Promise.all([getDay(ctx, { date }), getProgress(ctx, { from, to })]);
+  return <TodayBoard day={day} today={today} history={history} name={profile.firstName} />;
 }
 
 /** Shown while today loads. Same shapes as the real thing, so nothing jumps. */
@@ -30,11 +45,11 @@ export function TodayListSkeleton() {
         </div>
       </section>
       <div className="grid grid-cols-1 items-start gap-[18px] lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
-        {["Habits and tasks", "Up next"].map((title, card) => (
+        {["This week", "Habits and tasks"].map((title, card) => (
           <section key={title} className="card p-5" aria-label={title}>
             <h2 className="text-[17px]">{title}</h2>
             <div className="mt-3 flex flex-col gap-3" aria-hidden="true">
-              {Array.from({ length: card ? 2 : 4 }, (_, i) => (
+              {Array.from({ length: card ? 4 : 1 }, (_, i) => (
                 <div key={i} className="flex min-h-[46px] items-center gap-3 px-2">
                   <span className="size-[30px] rounded-full bg-line" />
                   <span className="h-3.5 flex-1 rounded-full bg-line" />
