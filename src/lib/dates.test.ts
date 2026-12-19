@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { formatDay, isDayString, localDate, formatTime } from "@/lib/dates";
+import {
+  addDays,
+  formatDay,
+  formatDayWith,
+  formatTime,
+  isDayString,
+  localDate,
+  weekOf,
+  weekStart,
+} from "@/lib/dates";
 
 describe("localDate", () => {
   // 2026-12-15 20:30 UTC
@@ -52,5 +61,44 @@ describe("formatTime", () => {
     ["17:45", "5:45 pm"],
   ])("%s", (time, text) => {
     expect(formatTime(time)).toBe(text);
+  });
+});
+
+describe("addDays", () => {
+  it("steps across months, years and leap days", () => {
+    expect(addDays("2026-12-31", 1)).toBe("2027-01-01");
+    expect(addDays("2027-01-01", -1)).toBe("2026-12-31");
+    expect(addDays("2028-02-28", 1)).toBe("2028-02-29");
+    expect(addDays("2026-03-28", 7)).toBe("2026-04-04");
+    expect(addDays("2026-12-19", 0)).toBe("2026-12-19");
+  });
+});
+
+describe("weekStart and weekOf", () => {
+  it("weeks run Monday to Sunday", () => {
+    expect(weekStart("2026-12-19")).toBe("2026-12-14"); // Saturday
+    expect(weekStart("2026-12-14")).toBe("2026-12-14"); // Monday
+    expect(weekStart("2026-12-20")).toBe("2026-12-14"); // Sunday
+  });
+
+  it("lists the seven days, across a new year", () => {
+    expect(weekOf("2027-01-01")).toEqual([
+      "2026-12-28",
+      "2026-12-29",
+      "2026-12-30",
+      "2026-12-31",
+      "2027-01-01",
+      "2027-01-02",
+      "2027-01-03",
+    ]);
+  });
+});
+
+describe("formatDayWith", () => {
+  it("formats the date itself, whatever the options", () => {
+    expect(formatDayWith("2026-12-19", { weekday: "short" }, "en-GB")).toBe("Sat");
+    expect(formatDayWith("2026-12-01", { month: "long", year: "numeric" }, "en-GB")).toBe(
+      "December 2026",
+    );
   });
 });
