@@ -50,3 +50,18 @@ export function applyChange(day: DayView, change: Change): DayView {
 export function progress(items: DayItem[]): { done: number; total: number } {
   return { done: items.filter((i) => i.done).length, total: items.length };
 }
+
+/** Tasks with no area are shown under "Other" in this colour. */
+export const OTHER = { name: "Other", color: "#8a6d55" };
+
+export type ColoredItem = DayItem & { color: string; areaName: string };
+
+/** Every item of the day in list order, each with its area's name and colour. */
+export function allItems(day: DayView): ColoredItem[] {
+  return [
+    ...day.areas.flatMap((area) =>
+      area.items.map((item) => ({ ...item, color: area.color, areaName: area.name })),
+    ),
+    ...day.otherTasks.map((item) => ({ ...item, color: OTHER.color, areaName: OTHER.name })),
+  ];
+}
