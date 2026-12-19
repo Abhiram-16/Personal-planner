@@ -135,21 +135,33 @@ h3 {
   backdrop-filter: blur(10px);
 }
 
-/* A task row slides left to show its actions: swipe on touch, hover or
-   keyboard focus on laptop. */
+/* A task row's Remove button: hidden until hover, keyboard focus or a swipe
+   left on touch. It fades in place; the row itself never moves. */
 .row-item {
-  transition: transform 0.35s var(--ease);
   touch-action: pan-y;
 }
 
-.row-wrap[data-open="true"] .row-item,
-.row-wrap:has(:focus-visible) .row-item {
-  transform: translateX(-56px);
+.row-remove {
+  opacity: 0;
+  pointer-events: none;
+  translate: 6px 0;
+  transition:
+    opacity 0.2s,
+    translate 0.25s var(--ease);
+}
+
+.row-wrap[data-open="true"] .row-remove,
+.row-wrap:has(:focus-visible) .row-remove {
+  opacity: 1;
+  pointer-events: auto;
+  translate: 0 0;
 }
 
 @media (hover: hover) {
-  .row-wrap:hover .row-item {
-    transform: translateX(-56px);
+  .row-wrap:hover .row-remove {
+    opacity: 1;
+    pointer-events: auto;
+    translate: 0 0;
   }
 }
 
