@@ -24,7 +24,7 @@ export function UndoToast({
     <div
       role="status"
       aria-live="polite"
-      className="pointer-events-none fixed inset-x-0 bottom-6 z-10 flex justify-center px-4"
+      className="pointer-events-none fixed inset-x-0 bottom-24 z-30 lg:bottom-6 flex justify-center px-4"
     >
       {message && (
         <div className="toast-in pointer-events-auto flex max-w-full items-center gap-3.5 rounded-[14px] bg-ink py-2.5 pr-2.5 pl-4 font-semibold text-bg shadow-lg">
