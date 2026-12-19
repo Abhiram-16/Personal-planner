@@ -1,0 +1,29 @@
+/**
+ * A "day" in Summit is a local date string, YYYY-MM-DD, in the user's time
+ * zone. Never derive one with toISOString(), which uses UTC and is wrong for
+ * anyone east or west of Greenwich for part of every day.
+ */
+
+const DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+/** The local date in `timeZone` at the instant `now`. */
+export function localDate(timeZone: string, now: Date = new Date()): string {
+  // en-CA formats dates as YYYY-MM-DD.
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(now);
+}
+
+/** True for a real calendar date written as YYYY-MM-DD (rejects 2026-02-30). */
+export function isDayString(value: string): boolean {
+  const match = DAY.exec(value);
+  if (!match) return false;
+  const [year, month, day] = [Number(match[1]), Number(match[2]), Number(match[3])];
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return (
+    date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day
+  );
+}
