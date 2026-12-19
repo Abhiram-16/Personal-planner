@@ -88,6 +88,69 @@ h3 {
   outline-offset: 2px;
 }
 
+/* Round tick for habits and tasks. --c is the area colour, --check the mark colour
+   that reads on it. 30px to see, 44px to tap. The ring is mixed toward ink so light
+   area colours (amber) still stand out from the card in both themes. */
+.tick {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 2px solid color-mix(in srgb, var(--c) 75%, var(--ink));
+  border-radius: 9999px;
+  background: none;
+  cursor: pointer;
+}
+
+.tick::before {
+  content: "";
+  position: absolute;
+  inset: -7px;
+}
+
+.tick[aria-pressed="true"] {
+  border-color: var(--c);
+  background: var(--c);
+}
+
+.tick[aria-pressed="true"]::after {
+  content: "";
+  width: 7px;
+  height: 13px;
+  border: solid var(--check);
+  border-width: 0 2.5px 2.5px 0;
+  transform: translateY(-1px) rotate(45deg);
+}
+
+.tick:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.tick-pop {
+  animation: tick-pop 0.3s ease-out;
+}
+
+@keyframes tick-pop {
+  50% {
+    transform: scale(1.15);
+  }
+}
+
+.toast-in {
+  animation: toast-in 0.25s ease-out;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
