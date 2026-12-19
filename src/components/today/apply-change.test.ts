@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { DayItem, DayView } from "@/server/domain/day";
-import { applyChange, locate, progress } from "./apply-change";
+import { allItems, applyChange, locate, OTHER, progress } from "./apply-change";
 
 const item = (id: string, done = false): DayItem => ({
   id,
@@ -77,5 +77,16 @@ describe("progress", () => {
   it("counts done items", () => {
     expect(progress(day.areas[0]?.items ?? [])).toEqual({ done: 1, total: 2 });
     expect(progress([])).toEqual({ done: 0, total: 0 });
+  });
+});
+
+describe("allItems", () => {
+  it("lists every item in order with its area's name and colour", () => {
+    expect(allItems(day).map((i) => [i.id, i.areaName, i.color])).toEqual([
+      ["a", "Body", "#ff6a3d"],
+      ["b", "Body", "#ff6a3d"],
+      ["c", "Mind", "#7a5af5"],
+      ["z", OTHER.name, OTHER.color],
+    ]);
   });
 });

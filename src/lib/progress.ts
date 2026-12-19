@@ -20,15 +20,37 @@ export function percent(done: number, total: number): number {
 }
 
 /**
- * What to do next: the earliest open timed item that isn't past yet, else
- * the first open untimed one, else the earliest overdue timed one.
+ * Open items in the order to do them: timed ones still ahead (earliest
+ * first), then untimed ones, then timed ones already past (earliest first).
  * `now` is the local time as HH:MM.
  */
+export function upNext<T extends { done: boolean; time: string | null }>(
+  items: T[],
+  now: string,
+): T[] {
+  const open = items.filter((i) => !i.done);
+  const timed = open.filter((i) => i.time !== null).sort((a, b) => a.time!.localeCompare(b.time!));
+  return [
+    ...timed.filter((i) => i.time! >= now),
+    ...open.filter((i) => i.time === null),
+    ...timed.filter((i) => i.time! < now),
+  ];
+}
+
+/** What to do next: the first item of upNext, or null when everything is done. */
 export function nextStep<T extends { done: boolean; time: string | null }>(
   items: T[],
   now: string,
 ): T | null {
+  return upNext(items, now)[0] ?? null;
+}
+
+/** The line under the greeting: what is left, then how the climb is going. */
+export function daySummary(items: { done: boolean; time: string | null }[]): string {
   const open = items.filter((i) => !i.done);
-  const timed = open.filter((i) => i.time !== null).sort((a, b) => a.time!.localeCompare(b.time!));
-  return timed.find((i) => i.time! >= now) ?? open.find((i) => i.time === null) ?? timed[0] ?? null;
+  const done = items.length - open.length;
+  if (items.length === 0 || open.length === 0) return progressMessage(done, items.length);
+  const timed = open.filter((i) => i.time !== null).length;
+  const left = `${open.length} ${open.length === 1 ? "step" : "steps"} left`;
+  return `${left}${timed ? `, ${timed} at a set time` : ""}. ${progressMessage(done, items.length)}`;
 }

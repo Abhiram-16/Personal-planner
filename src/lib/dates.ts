@@ -41,3 +41,9 @@ export function formatDay(day: string, locale?: string): string {
     month: "long",
   });
 }
+
+/** A clock time written HH:MM as "7:30 am" or "5:00 pm". */
+export function formatTime(time: string): string {
+  const [hours = 0, minutes = 0] = time.split(":").map(Number);
+  return `${hours % 12 || 12}:${String(minutes).padStart(2, "0")} ${hours < 12 ? "am" : "pm"}`;
+}

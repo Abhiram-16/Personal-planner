@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { nextStep, percent, progressMessage } from "@/lib/progress";
+import { daySummary, nextStep, percent, progressMessage, upNext } from "@/lib/progress";
 
 describe("progressMessage", () => {
   it.each([
@@ -43,5 +43,52 @@ describe("nextStep", () => {
 
   it("returns null when everything is done", () => {
     expect(nextStep([item("a", null, true)], "09:00")).toBeNull();
+  });
+});
+
+describe("upNext", () => {
+  const item = (id: string, time: string | null, done = false) => ({ id, time, done });
+
+  it("orders ahead, then untimed, then overdue, and skips done items", () => {
+    const items = [
+      item("read", null),
+      item("call", "17:30"),
+      item("gym", "07:00"),
+      item("lunch", "12:00"),
+      item("water", null, true),
+      item("walk", "08:00"),
+    ];
+    expect(upNext(items, "11:00").map((i) => i.id)).toEqual([
+      "lunch",
+      "call",
+      "read",
+      "gym",
+      "walk",
+    ]);
+  });
+
+  it("counts an item at this very minute as ahead", () => {
+    expect(upNext([item("now", "09:00")], "09:00").map((i) => i.id)).toEqual(["now"]);
+  });
+});
+
+describe("daySummary", () => {
+  const item = (time: string | null, done = false) => ({ time, done });
+
+  it("says what is left and how the climb is going", () => {
+    expect(daySummary([item("07:00"), item(null), item(null, true)])).toBe(
+      "2 steps left, 1 at a set time. On the trail.",
+    );
+  });
+
+  it("uses the singular and skips the timed part when nothing is timed", () => {
+    expect(daySummary([item(null), item(null, true)])).toBe(
+      "1 step left. Past halfway. Steady pace.",
+    );
+  });
+
+  it("falls back to the progress message for an empty or finished day", () => {
+    expect(daySummary([])).toBe("Add a habit or task to start your climb.");
+    expect(daySummary([item(null, true)])).toBe("Summit reached. Well climbed.");
   });
 });
