@@ -11,9 +11,18 @@ import { hhmm } from "./TodayHero";
 const LATER_COUNT = 3;
 
 /** A small deck: the next step on top, ready to tick, and what follows it. */
-export function UpNext({ view, onTick }: { view: DayView; onTick: (item: DayItem) => void }) {
+export function UpNext({
+  view,
+  isToday,
+  onTick,
+}: {
+  view: DayView;
+  isToday: boolean;
+  onTick: (item: DayItem) => void;
+}) {
   const now = useNow();
-  const ordered = upNext(allItems(view), now ? hhmm(now) : "00:00");
+  // On another day the clock doesn't apply, so items simply run in time order.
+  const ordered = upNext(allItems(view), isToday && now ? hhmm(now) : "00:00");
   const [first, ...rest] = ordered;
 
   return (

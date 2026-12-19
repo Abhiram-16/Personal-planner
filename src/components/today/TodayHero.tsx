@@ -1,12 +1,15 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect } from "react";
 import { inkOn } from "@/lib/colors";
-import { formatDay, formatTime } from "@/lib/dates";
+import { addDays, formatDay, formatTime } from "@/lib/dates";
 import { greeting } from "@/lib/greeting";
 import { daySummary, nextStep, percent } from "@/lib/progress";
 import { skyAt } from "@/lib/sky";
+import { dayHref } from "@/lib/streak";
 import type { DayItem, DayView } from "@/server/domain/day";
+import { Icon } from "@/components/icons";
 import { useNow } from "@/components/use-now";
 import { allItems, progress } from "./apply-change";
 import { Mountain, type Step } from "./Mountain";
@@ -23,13 +26,18 @@ export const hhmm = (d: Date) =>
  */
 export function TodayHero({
   view,
+  today,
   name,
+  streak,
   onTick,
 }: {
   view: DayView;
+  today: string;
   name: string | null;
+  streak: number;
   onTick: (item: DayItem) => void;
 }) {
+  const isToday = view.date === today;
   const now = useNow();
   const hours = now ? now.getHours() + now.getMinutes() / 60 : null;
   const sky = hours === null ? null : skyAt(hours);
@@ -38,7 +46,8 @@ export function TodayHero({
   // Done steps first, so the lit part of the trail is the path behind the climber.
   const steps: Step[] = [...items.filter((i) => i.done), ...items.filter((i) => !i.done)];
   const { done, total } = progress(items);
-  const next = nextStep(items, now ? hhmm(now) : "00:00");
+  // On another day the clock doesn't apply, so the next step is the earliest open one.
+  const next = nextStep(items, isToday && now ? hhmm(now) : "00:00");
 
   useSkyGlow(sky?.top ?? null, sky?.bottom ?? null);
 
@@ -49,12 +58,42 @@ export function TodayHero({
     >
       <div className="flex flex-col justify-center gap-3.5 px-0.5 py-0.5 lg:px-1 lg:py-1.5">
         <h1 className="text-[32px] leading-[1.12] font-semibold tracking-[-0.02em] lg:text-[clamp(32px,2.6vw,42px)]">
-          {hours === null ? " " : `${greeting(Math.floor(hours), name ?? undefined)}.`}
-          <span className="block font-medium text-mute">What&apos;s the climb today?</span>
+          {isToday ? (
+            <>
+              {hours === null ? "\u00a0" : `${greeting(Math.floor(hours), name ?? undefined)}.`}
+              <span className="block font-medium text-mute">What&apos;s the climb today?</span>
+            </>
+          ) : (
+            <>
+              {formatDay(view.date)}.
+              <span className="block font-medium text-mute">
+                {view.date < today ? "Looking back." : "Planning ahead."}
+              </span>
+            </>
+          )}
         </h1>
         <p className="max-w-[34ch] text-[17px]">{daySummary(items)}</p>
         <div className="flex flex-wrap items-center gap-2.5">
-          <Chip>{formatDay(view.date)}</Chip>
+          <nav
+            aria-label="Day"
+            className="inline-flex h-11 items-center rounded-full border border-line bg-card text-sm font-semibold"
+          >
+            <Link
+              href={dayHref(addDays(view.date, -1), today)}
+              className="grid size-11 place-items-center rounded-full text-mute hover:text-ink"
+              aria-label="Previous day"
+            >
+              <Icon name="left" className="size-[18px]" />
+            </Link>
+            <span className="px-0.5">{formatDay(view.date)}</span>
+            <Link
+              href={dayHref(addDays(view.date, 1), today)}
+              className="grid size-11 place-items-center rounded-full text-mute hover:text-ink"
+              aria-label="Next day"
+            >
+              <Icon name="right" className="size-[18px]" />
+            </Link>
+          </nav>
           {view.dayType && (
             <Chip>
               <span
@@ -63,6 +102,12 @@ export function TodayHero({
                 aria-hidden="true"
               />
               {view.dayType.name}
+            </Chip>
+          )}
+          {streak > 0 && (
+            <Chip>
+              <Icon name="flag" className="size-4 text-acc" />
+              {streak}-day summit streak
             </Chip>
           )}
         </div>
