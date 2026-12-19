@@ -1,6 +1,6 @@
 import type { DayArea, DayItem, DayView } from "@/server/domain/day";
 import { AddTask } from "./AddTask";
-import { progress } from "./apply-change";
+import { OTHER, progress } from "./apply-change";
 import { ItemRow } from "./ItemRow";
 
 /** Today's habits and tasks, grouped by area. State lives in useToday. */
@@ -19,48 +19,42 @@ export function HabitsAndTasks({
 }) {
   const all = [...view.areas.flatMap((a) => a.items), ...view.otherTasks];
   const total = progress(all);
+  const groups = [
+    ...view.areas,
+    { id: "other", name: OTHER.name, color: OTHER.color, items: view.otherTasks },
+  ].filter((group) => group.items.length > 0);
 
   return (
-    <section className="rounded-hero bg-card px-[18px] pt-[18px] pb-3" aria-labelledby="ht-title">
-      <div className="mb-1.5 flex items-center gap-2.5">
-        <h2 id="ht-title" className="flex-1 text-lg font-semibold">
+    <section className="card p-5" aria-labelledby="ht-title">
+      <div className="mb-3 flex items-center gap-2.5">
+        <h2 id="ht-title" className="text-[17px]">
           Habits and tasks
         </h2>
-        <span className="text-sm font-bold text-mute tabular-nums">
+        <span className="text-sm font-semibold text-mute tabular-nums">
           {total.done}/{total.total}
         </span>
       </div>
 
-      {view.areas.map((area) => (
-        <AreaGroup key={area.id} area={area}>
-          {area.items.map((item) => (
+      {groups.length === 0 && (
+        <p className="mb-2 text-mute">Nothing planned for today. Add a first task below.</p>
+      )}
+
+      {groups.map((group) => (
+        <AreaGroup key={group.id} area={group}>
+          {group.items.map((item) => (
             <ItemRow
               key={item.id}
               item={item}
-              color={area.color}
+              color={group.color}
               pop={popped === item.id}
               onTick={onTick}
               onRemove={onRemove}
             />
           ))}
-          <AddTask areaName={area.name} onAdd={(title) => onAdd(area, title)} />
         </AreaGroup>
       ))}
 
-      {view.otherTasks.length > 0 && (
-        <AreaGroup area={{ id: "other", name: "Other", color: "#8a6d55", items: view.otherTasks }}>
-          {view.otherTasks.map((item) => (
-            <ItemRow
-              key={item.id}
-              item={item}
-              color="#8a6d55"
-              pop={popped === item.id}
-              onTick={onTick}
-              onRemove={onRemove}
-            />
-          ))}
-        </AreaGroup>
-      )}
+      <AddTask areas={view.areas} onAdd={onAdd} />
     </section>
   );
 }
@@ -69,17 +63,17 @@ function AreaGroup({ area, children }: { area: DayArea; children: React.ReactNod
   const { done, total } = progress(area.items);
   const headingId = `area-${area.id}`;
   return (
-    <div className="mt-3 first-of-type:mt-1">
-      <div className="flex items-center gap-2 text-[15px] font-bold">
+    <div className="mt-3.5 first-of-type:mt-0">
+      <div className="mb-1 flex items-center gap-2 px-1">
         <span className="size-2.5 flex-none rounded-full" style={{ background: area.color }} />
-        <h3 id={headingId} className="font-sans text-[15px] font-bold">
+        <h3 id={headingId} className="font-sans text-[15px] font-bold tracking-normal">
           {area.name}
         </h3>
-        <span className="ml-auto text-[13px] text-mute tabular-nums">
+        <span className="ml-auto text-[13px] font-semibold text-mute tabular-nums">
           {done}/{total}
         </span>
         <span
-          className="h-1.5 w-[clamp(60px,18%,120px)] overflow-hidden rounded-full bg-line"
+          className="h-[5px] w-20 overflow-hidden rounded-full bg-line"
           role="progressbar"
           aria-labelledby={headingId}
           aria-valuemin={0}
@@ -87,7 +81,7 @@ function AreaGroup({ area, children }: { area: DayArea; children: React.ReactNod
           aria-valuenow={done}
         >
           <span
-            className="block h-full rounded-full transition-[width] duration-300 motion-reduce:transition-none"
+            className="block h-full rounded-full transition-[width] duration-500 ease-(--ease)"
             style={{ width: total ? `${(done / total) * 100}%` : 0, background: area.color }}
           />
         </span>

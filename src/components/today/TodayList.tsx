@@ -15,40 +15,35 @@ export async function TodayList() {
 /** Shown while today loads. Same shapes as the real thing, so nothing jumps. */
 export function TodayListSkeleton() {
   return (
-    <>
+    <div className="contents" aria-busy="true">
       <section
-        className="grid overflow-hidden rounded-hero border border-line/70 bg-card lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]"
-        aria-busy="true"
+        className="grid grid-cols-1 items-stretch gap-[18px] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.45fr)]"
         aria-label="Today's climb"
       >
-        <div className="relative flex flex-col lg:min-h-[300px]">
-          <Mountain
-            steps={[]}
-            sky={null}
-            hours={null}
-            className="order-2 h-[220px] w-full lg:absolute lg:inset-0 lg:order-none lg:h-full"
-          />
-          <div className="relative px-5 pt-[22px] pb-3.5 lg:px-7 lg:pt-[26px]">
-            <div className="h-10 w-64 max-w-full rounded-full bg-line/70" />
-          </div>
+        <div className="flex flex-col justify-center gap-3.5 py-1.5" aria-hidden="true">
+          <div className="h-9 w-4/5 rounded-full bg-line/70" />
+          <div className="h-9 w-3/5 rounded-full bg-line/50" />
+          <div className="h-4 w-2/3 rounded-full bg-line/50" />
         </div>
-        <div className="min-h-[220px] border-t border-line lg:border-t-0 lg:border-l" />
+        <div className="relative min-h-[270px] overflow-hidden rounded-hero bg-card lg:min-h-[300px]">
+          <Mountain steps={[]} sky={null} hours={null} className="absolute inset-0 size-full" />
+        </div>
       </section>
-      <section
-        className="max-w-[720px] rounded-hero bg-card p-[18px]"
-        aria-busy="true"
-        aria-label="Habits and tasks"
-      >
-        <h2 className="text-lg font-semibold">Habits and tasks</h2>
-        <div className="mt-3 flex flex-col gap-3" aria-hidden="true">
-          {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="flex min-h-[52px] items-center gap-3">
-              <span className="size-[30px] rounded-full bg-line" />
-              <span className="h-3.5 flex-1 rounded-full bg-line" />
+      <div className="grid grid-cols-1 items-start gap-[18px] lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+        {["Habits and tasks", "Up next"].map((title, card) => (
+          <section key={title} className="card p-5" aria-label={title}>
+            <h2 className="text-[17px]">{title}</h2>
+            <div className="mt-3 flex flex-col gap-3" aria-hidden="true">
+              {Array.from({ length: card ? 2 : 4 }, (_, i) => (
+                <div key={i} className="flex min-h-[46px] items-center gap-3 px-2">
+                  <span className="size-[30px] rounded-full bg-line" />
+                  <span className="h-3.5 flex-1 rounded-full bg-line" />
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
-      </section>
-    </>
+          </section>
+        ))}
+      </div>
+    </div>
   );
 }
