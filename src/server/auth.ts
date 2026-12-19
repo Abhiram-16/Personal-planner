@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { cache } from "react";
 import { createSupabaseServerClient } from "@/server/db/server";
 import type { Ctx } from "@/server/domain/context";
+import { getProfile, type Profile } from "@/server/domain/profile";
 
 /** The signed-in user's context for this request, or null. Cached per request. */
 export const getRequestContext = cache(async (): Promise<Ctx | null> => {
@@ -17,3 +18,8 @@ export async function requireContext(): Promise<Ctx> {
   if (!ctx) redirect("/login");
   return ctx;
 }
+
+/** The signed-in user's profile, read once per request however many components ask. */
+export const getCurrentProfile = cache(async (): Promise<Profile> =>
+  getProfile(await requireContext()),
+);
