@@ -3,8 +3,10 @@
 import { refresh } from "next/cache";
 import type { z } from "zod";
 import { requireContext } from "@/server/auth";
+import type { Ctx } from "@/server/domain/context";
 import type { DayItem } from "@/server/domain/day";
 import { toggleHabit, type toggleHabitInput } from "@/server/domain/habits";
+import { saveDayProgress } from "@/server/domain/progress";
 import {
   addTask,
   type addTaskInput,
@@ -16,31 +18,56 @@ import {
 } from "@/server/domain/tasks";
 
 // Server actions for the Today page. Each one is a public endpoint: it checks
-// the session, lets the domain function validate the input, then refreshes
-// the page so the server's view replaces the optimistic one.
+// the session, lets the domain function validate the input, saves the day's
+// progress for the week strip and streak, then refreshes the page so the
+// server's view replaces the optimistic one. `day` is the day on screen.
+
+/** The change itself has saved; a failed progress count is logged, not thrown. */
+async function afterChange(ctx: Ctx, day: string) {
+  try {
+    await saveDayProgress(ctx, { date: day });
+  } catch (error) {
+    console.error(error);
+  }
+  refresh();
+}
 
 export async function toggleHabitAction(input: z.input<typeof toggleHabitInput>): Promise<void> {
-  await toggleHabit(await requireContext(), input);
-  refresh();
+  const ctx = await requireContext();
+  await toggleHabit(ctx, input);
+  await afterChange(ctx, input.date);
 }
 
 export async function addTaskAction(input: z.input<typeof addTaskInput>): Promise<DayItem> {
-  const task = await addTask(await requireContext(), input);
-  refresh();
+  const ctx = await requireContext();
+  const task = await addTask(ctx, input);
+  await afterChange(ctx, input.date);
   return task;
 }
 
-export async function toggleTaskAction(input: z.input<typeof toggleTaskInput>): Promise<void> {
-  await toggleTask(await requireContext(), input);
-  refresh();
+export async function toggleTaskAction(
+  day: string,
+  input: z.input<typeof toggleTaskInput>,
+): Promise<void> {
+  const ctx = await requireContext();
+  await toggleTask(ctx, input);
+  await afterChange(ctx, day);
 }
 
-export async function removeTaskAction(input: z.input<typeof taskIdInput>): Promise<void> {
-  await removeTask(await requireContext(), input);
-  refresh();
+export async function removeTaskAction(
+  day: string,
+  input: z.input<typeof taskIdInput>,
+): Promise<void> {
+  const ctx = await requireContext();
+  await removeTask(ctx, input);
+  await afterChange(ctx, day);
 }
 
-export async function restoreTaskAction(input: z.input<typeof taskIdInput>): Promise<void> {
-  await restoreTask(await requireContext(), input);
-  refresh();
+export async function restoreTaskAction(
+  day: string,
+  input: z.input<typeof taskIdInput>,
+): Promise<void> {
+  const ctx = await requireContext();
+  await restoreTask(ctx, input);
+  await afterChange(ctx, day);
 }

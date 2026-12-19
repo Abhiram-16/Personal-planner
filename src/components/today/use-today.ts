@@ -43,7 +43,7 @@ export function useToday(day: DayView) {
     save({ type: "set-done", id: item.id, done }, () =>
       item.kind === "habit"
         ? toggleHabitAction({ habitId: item.id, date: view.date, done })
-        : toggleTaskAction({ taskId: item.id, done }),
+        : toggleTaskAction(view.date, { taskId: item.id, done }),
     );
   }
 
@@ -61,12 +61,14 @@ export function useToday(day: DayView) {
   function remove(item: DayItem) {
     const place = locate(view, item.id);
     if (!place) return;
-    save({ type: "remove", id: item.id }, () => removeTaskAction({ taskId: item.id }));
+    save({ type: "remove", id: item.id }, () => removeTaskAction(view.date, { taskId: item.id }));
     setToast({
       id: Date.now(),
       text: `Removed: ${item.title}`,
       undo: () =>
-        save({ type: "restore", item, ...place }, () => restoreTaskAction({ taskId: item.id })),
+        save({ type: "restore", item, ...place }, () =>
+          restoreTaskAction(view.date, { taskId: item.id }),
+        ),
     });
   }
 
