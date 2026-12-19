@@ -34,16 +34,43 @@ export function isDayString(value: string): boolean {
  * never depends on the viewer's clock or time zone.
  */
 export function formatDay(day: string, locale?: string): string {
-  return new Date(`${day}T00:00:00Z`).toLocaleDateString(locale, {
-    timeZone: "UTC",
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-  });
+  return formatDayWith(day, { weekday: "long", day: "numeric", month: "long" }, locale);
 }
 
 /** A clock time written HH:MM as "7:30 am" or "5:00 pm". */
 export function formatTime(time: string): string {
   const [hours = 0, minutes = 0] = time.split(":").map(Number);
   return `${hours % 12 || 12}:${String(minutes).padStart(2, "0")} ${hours < 12 ? "am" : "pm"}`;
+}
+
+const utc = (day: string) => new Date(`${day}T00:00:00Z`);
+const pad = (n: number) => String(n).padStart(2, "0");
+const toDay = (date: Date) =>
+  `${date.getUTCFullYear()}-${pad(date.getUTCMonth() + 1)}-${pad(date.getUTCDate())}`;
+
+/** The day `n` days after `day` (before, when n is negative). */
+export function addDays(day: string, n: number): string {
+  const date = utc(day);
+  date.setUTCDate(date.getUTCDate() + n);
+  return toDay(date);
+}
+
+/** The Monday of the week that `day` falls in. */
+export function weekStart(day: string): string {
+  return addDays(day, -((utc(day).getUTCDay() + 6) % 7));
+}
+
+/** The seven days, Monday to Sunday, of the week that `day` falls in. */
+export function weekOf(day: string): string[] {
+  const monday = weekStart(day);
+  return Array.from({ length: 7 }, (_, i) => addDays(monday, i));
+}
+
+/** Formats a day string with any date options, independent of the viewer's clock. */
+export function formatDayWith(
+  day: string,
+  options: Intl.DateTimeFormatOptions,
+  locale?: string,
+): string {
+  return utc(day).toLocaleDateString(locale, { ...options, timeZone: "UTC" });
 }
