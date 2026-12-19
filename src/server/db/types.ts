@@ -84,7 +84,9 @@ export type Database = {
           created_at: string;
           date: string;
           day_type_id: string | null;
+          done_count: number;
           note: string | null;
+          total_count: number;
           updated_at: string;
           user_id: string;
           win: string | null;
@@ -94,7 +96,9 @@ export type Database = {
           created_at?: string;
           date: string;
           day_type_id?: string | null;
+          done_count?: number;
           note?: string | null;
+          total_count?: number;
           updated_at?: string;
           user_id?: string;
           win?: string | null;
@@ -103,7 +107,9 @@ export type Database = {
           created_at?: string;
           date?: string;
           day_type_id?: string | null;
+          done_count?: number;
           note?: string | null;
+          total_count?: number;
           updated_at?: string;
           user_id?: string;
           win?: string | null;
