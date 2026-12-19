@@ -1,89 +1,22 @@
-"use client";
-
-import { startTransition, useCallback, useOptimistic, useState } from "react";
-import {
-  addTaskAction,
-  removeTaskAction,
-  restoreTaskAction,
-  toggleHabitAction,
-  toggleTaskAction,
-} from "@/app/today-actions";
 import type { DayArea, DayItem, DayView } from "@/server/domain/day";
 import { AddTask } from "./AddTask";
-import { applyChange, type Change, locate, progress } from "./apply-change";
+import { progress } from "./apply-change";
 import { ItemRow } from "./ItemRow";
-import { type ToastMessage, UndoToast } from "./UndoToast";
 
-/** Items added here but not saved yet have a temporary id (see ItemRow). */
-const TEMP = "new-";
-
-/**
- * Today's habits and tasks, grouped by area. Every change shows at once
- * (optimistic) and saves in the background; if a save fails, the change
- * rolls back on its own and a message says so.
- */
-export function HabitsAndTasks({ day }: { day: DayView }) {
-  const [view, show] = useOptimistic(day, applyChange);
-  const [toast, setToast] = useState<ToastMessage | null>(null);
-  const [popped, setPopped] = useState<string | null>(null);
-  // Stable, so the toast's timer doesn't restart on every re-render.
-  const closeToast = useCallback(() => setToast(null), []);
-
-  function save(change: Change, write: () => Promise<unknown>) {
-    startTransition(async () => {
-      show(change);
-      try {
-        await write();
-      } catch {
-        setToast({ id: Date.now(), text: "Couldn't save that. Check your connection." });
-      }
-    });
-  }
-
-  function setDone(item: DayItem, done: boolean) {
-    save({ type: "set-done", id: item.id, done }, () =>
-      item.kind === "habit"
-        ? toggleHabitAction({ habitId: item.id, date: view.date, done })
-        : toggleTaskAction({ taskId: item.id, done }),
-    );
-  }
-
-  function tick(item: DayItem) {
-    const done = !item.done;
-    setDone(item, done);
-    setPopped(done ? item.id : null);
-    setToast({
-      id: Date.now(),
-      text: `${done ? "Done" : "Unticked"}: ${item.title}`,
-      undo: () => setDone(item, !done),
-    });
-  }
-
-  function remove(item: DayItem) {
-    const place = locate(view, item.id);
-    if (!place) return;
-    save({ type: "remove", id: item.id }, () => removeTaskAction({ taskId: item.id }));
-    setToast({
-      id: Date.now(),
-      text: `Removed: ${item.title}`,
-      undo: () =>
-        save({ type: "restore", item, ...place }, () => restoreTaskAction({ taskId: item.id })),
-    });
-  }
-
-  function add(area: DayArea, title: string) {
-    const item: DayItem = {
-      id: `${TEMP}${crypto.randomUUID()}`,
-      kind: "task",
-      title,
-      time: null,
-      done: false,
-    };
-    save({ type: "add", areaId: area.id, item }, () =>
-      addTaskAction({ areaId: area.id, date: view.date, title }),
-    );
-  }
-
+/** Today's habits and tasks, grouped by area. State lives in useToday. */
+export function HabitsAndTasks({
+  view,
+  popped,
+  onTick,
+  onRemove,
+  onAdd,
+}: {
+  view: DayView;
+  popped: string | null;
+  onTick: (item: DayItem) => void;
+  onRemove: (item: DayItem) => void;
+  onAdd: (area: DayArea, title: string) => void;
+}) {
   const all = [...view.areas.flatMap((a) => a.items), ...view.otherTasks];
   const total = progress(all);
 
@@ -106,11 +39,11 @@ export function HabitsAndTasks({ day }: { day: DayView }) {
               item={item}
               color={area.color}
               pop={popped === item.id}
-              onTick={tick}
-              onRemove={remove}
+              onTick={onTick}
+              onRemove={onRemove}
             />
           ))}
-          <AddTask areaName={area.name} onAdd={(title) => add(area, title)} />
+          <AddTask areaName={area.name} onAdd={(title) => onAdd(area, title)} />
         </AreaGroup>
       ))}
 
@@ -122,14 +55,12 @@ export function HabitsAndTasks({ day }: { day: DayView }) {
               item={item}
               color="#8a6d55"
               pop={popped === item.id}
-              onTick={tick}
-              onRemove={remove}
+              onTick={onTick}
+              onRemove={onRemove}
             />
           ))}
         </AreaGroup>
       )}
-
-      <UndoToast message={toast} onClose={closeToast} />
     </section>
   );
 }

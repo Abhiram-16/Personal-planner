@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dayPart, formatLongDate, greeting } from "@/lib/greeting";
+import { dayPart, greeting } from "@/lib/greeting";
 
 describe("dayPart", () => {
   it.each([
@@ -27,11 +27,5 @@ describe("greeting", () => {
 
   it("ignores a blank name", () => {
     expect(greeting(20, "   ")).toBe("Good evening");
-  });
-});
-
-describe("formatLongDate", () => {
-  it("formats a local date with weekday, day and month", () => {
-    expect(formatLongDate(new Date(2026, 11, 13), "en-GB")).toBe("Sunday 13 December");
   });
 });

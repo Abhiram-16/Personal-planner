@@ -13,8 +13,3 @@ export function greeting(hour: number, name?: string): string {
   const trimmed = name?.trim();
   return trimmed ? `${base}, ${trimmed}` : base;
 }
-
-/** A long, readable date such as "Sunday, 13 December". */
-export function formatLongDate(date: Date, locale?: string): string {
-  return date.toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" });
-}
