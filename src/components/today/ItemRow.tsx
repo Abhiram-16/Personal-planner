@@ -11,7 +11,9 @@ const SWIPE_PX = 30;
 
 /**
  * One habit or task: a round tick in the area colour and the title. A task
- * row slides left to show Remove: swipe on touch, hover or focus on laptop.
+ * row shows Remove at its right end on hover or keyboard focus, or after a
+ * swipe left on touch (swipe right hides it). Nothing slides, so the tick
+ * always stays where it is.
  */
 export function ItemRow({
   item,
@@ -50,12 +52,9 @@ export function ItemRow({
     : {};
 
   return (
-    <li
-      className={`relative overflow-hidden rounded-2xl${task ? " row-wrap" : ""}`}
-      data-open={task ? open : undefined}
-    >
+    <li className={`rounded-2xl${task ? " row-wrap" : ""}`} data-open={task ? open : undefined}>
       <div
-        className="row-item relative z-[1] flex min-h-[54px] items-center gap-3 rounded-2xl bg-card px-2 py-1"
+        className="row-item flex min-h-[54px] items-center gap-3 rounded-2xl px-2 py-1"
         {...swipe}
       >
         <button
@@ -77,20 +76,18 @@ export function ItemRow({
             </small>
           )}
         </span>
-      </div>
-      {task && (
-        <div className="absolute inset-y-0 right-0 flex w-14 bg-card2">
+        {task && (
           <button
             type="button"
-            className="grid flex-1 place-items-center text-mute hover:text-ink disabled:opacity-40"
+            className="row-remove grid size-11 flex-none place-items-center rounded-xl bg-card2 text-mute hover:text-ink disabled:opacity-40"
             aria-label={`Remove ${item.title}`}
             disabled={unsaved}
             onClick={() => onRemove(item)}
           >
             <Icon name="trash" />
           </button>
-        </div>
-      )}
+        )}
+      </div>
     </li>
   );
 }
