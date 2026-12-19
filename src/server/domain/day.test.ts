@@ -36,7 +36,7 @@ describe("habitRunsOn", () => {
 describe("buildDay", () => {
   const base = {
     date: "2026-12-18",
-    dayTypeId: null,
+    dayType: null,
     areas,
     habits: [],
     doneHabitIds: [],
@@ -68,7 +68,7 @@ describe("buildDay", () => {
   it("hides habits meant for other day types", () => {
     const day = buildDay({
       ...base,
-      dayTypeId: restDay,
+      dayType: { id: restDay, name: "Rest day", color: "#1f9e8f" },
       habits: [habit("every", body), habit("gym", body, [gymDay])],
     });
     expect(day.areas[0]?.items.map((i) => i.id)).toEqual(["every"]);
@@ -99,16 +99,17 @@ describe("getDay", () => {
         habit_checks: { data: [{ habit_id: "h1" }] },
         tasks: { data: [] },
         days: { data: { day_type_id: gymDay } },
+        day_types: { data: [{ id: gymDay, name: "Gym day", color: "#ff6a3d" }] },
       },
     );
 
     const day = await getDay({ userId, db }, { date: "2026-12-18" });
 
-    expect(day.dayTypeId).toBe(gymDay);
+    expect(day.dayType).toEqual({ id: gymDay, name: "Gym day", color: "#ff6a3d" });
     expect(day.areas[1]?.items).toEqual([
       { id: "h1", kind: "habit", title: "Habit h1", time: null, done: true },
     ]);
-    for (const table of ["areas", "habits", "habit_checks", "tasks", "days"]) {
+    for (const table of ["areas", "habits", "habit_checks", "tasks", "days", "day_types"]) {
       expect(byTable[table], table).toContainEqual(["eq", "user_id", userId]);
     }
     expect(byTable.habit_checks).toContainEqual(["eq", "date", "2026-12-18"]);

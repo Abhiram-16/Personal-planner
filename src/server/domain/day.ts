@@ -13,9 +13,12 @@ export type DayItem = {
 
 export type DayArea = { id: string; name: string; color: string; items: DayItem[] };
 
+export type DayType = { id: string; name: string; color: string };
+
 export type DayView = {
   date: string;
-  dayTypeId: string | null;
+  /** The day type set for this date (Gym day, Rest day...), if any. */
+  dayType: DayType | null;
   areas: DayArea[];
   /** Tasks whose area was archived or removed, so they never disappear. */
   otherTasks: DayItem[];
@@ -59,7 +62,7 @@ export function habitRunsOn(habit: Pick<HabitRow, "day_type_ids">, dayTypeId: st
 /** Shapes one day's rows into areas with their habits first, then tasks. */
 export function buildDay(rows: {
   date: string;
-  dayTypeId: string | null;
+  dayType: DayType | null;
   areas: AreaRow[];
   habits: HabitRow[];
   doneHabitIds: string[];
@@ -75,7 +78,7 @@ export function buildDay(rows: {
   const byId = new Map(areas.map((a) => [a.id, a]));
 
   for (const habit of rows.habits) {
-    if (!habitRunsOn(habit, rows.dayTypeId)) continue;
+    if (!habitRunsOn(habit, rows.dayType?.id ?? null)) continue;
     byId.get(habit.area_id)?.items.push({
       id: habit.id,
       kind: "habit",
@@ -91,7 +94,7 @@ export function buildDay(rows: {
     (area ? area.items : otherTasks).push(taskItem(task));
   }
 
-  return { date: rows.date, dayTypeId: rows.dayTypeId, areas, otherTasks };
+  return { date: rows.date, dayType: rows.dayType, areas, otherTasks };
 }
 
 export const getDayInput = z.object({ date: dayString });
@@ -101,7 +104,7 @@ export async function getDay(ctx: Ctx, input: unknown): Promise<DayView> {
   const { date } = getDayInput.parse(input);
   const { db, userId } = ctx;
 
-  const [areas, habits, checks, tasks, day] = await Promise.all([
+  const [areas, habits, checks, tasks, day, dayTypes] = await Promise.all([
     db
       .from("areas")
       .select("id, name, color")
@@ -127,14 +130,17 @@ export async function getDay(ctx: Ctx, input: unknown): Promise<DayView> {
       .is("deleted_at", null)
       .order("created_at"),
     db.from("days").select("day_type_id").eq("user_id", userId).eq("date", date).maybeSingle(),
+    db.from("day_types").select("id, name, color").eq("user_id", userId),
   ]);
 
-  const failed = [areas, habits, checks, tasks, day].find((r) => r.error);
+  const failed = [areas, habits, checks, tasks, day, dayTypes].find((r) => r.error);
   if (failed?.error) throw new Error(`getDay failed: ${failed.error.message}`);
 
   return buildDay({
     date,
-    dayTypeId: day.data?.day_type_id ?? null,
+    // Looked up among all day types, so a day keeps its label even if that
+    // type was later removed from the picker.
+    dayType: (dayTypes.data ?? []).find((t) => t.id === day.data?.day_type_id) ?? null,
     areas: areas.data ?? [],
     habits: habits.data ?? [],
     doneHabitIds: (checks.data ?? []).map((c) => c.habit_id),
