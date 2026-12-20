@@ -8,10 +8,11 @@ import { greeting } from "@/lib/greeting";
 import { daySummary, nextStep, percent } from "@/lib/progress";
 import { skyAt } from "@/lib/sky";
 import { dayHref } from "@/lib/streak";
-import type { DayItem, DayView } from "@/server/domain/day";
+import type { DayItem, DayType, DayView } from "@/server/domain/day";
 import { Icon } from "@/components/icons";
 import { useNow } from "@/components/use-now";
 import { allItems, progress } from "./apply-change";
+import { DayTypePicker } from "./DayTypePicker";
 import { Mountain, type Step } from "./Mountain";
 import { Ring } from "./Ring";
 
@@ -30,12 +31,14 @@ export function TodayHero({
   name,
   streak,
   onTick,
+  onDayType,
 }: {
   view: DayView;
   today: string;
   name: string | null;
   streak: number;
   onTick: (item: DayItem) => void;
+  onDayType: (dayType: DayType | null) => void;
 }) {
   const isToday = view.date === today;
   const now = useNow();
@@ -94,16 +97,7 @@ export function TodayHero({
               <Icon name="right" className="size-[18px]" />
             </Link>
           </nav>
-          {view.dayType && (
-            <Chip>
-              <span
-                className="size-2.5 rounded-full"
-                style={{ background: view.dayType.color }}
-                aria-hidden="true"
-              />
-              {view.dayType.name}
-            </Chip>
-          )}
+          <DayTypePicker current={view.dayType} options={view.dayTypes} onPick={onDayType} />
           {streak > 0 && (
             <Chip>
               <Icon name="flag" className="size-4 text-acc" />

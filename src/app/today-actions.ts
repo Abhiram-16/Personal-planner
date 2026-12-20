@@ -5,6 +5,7 @@ import type { z } from "zod";
 import { requireContext } from "@/server/auth";
 import type { Ctx } from "@/server/domain/context";
 import type { DayItem } from "@/server/domain/day";
+import { setDayType, type setDayTypeInput } from "@/server/domain/days";
 import { toggleHabit, type toggleHabitInput } from "@/server/domain/habits";
 import { saveDayProgress } from "@/server/domain/progress";
 import {
@@ -70,4 +71,11 @@ export async function restoreTaskAction(
   const ctx = await requireContext();
   await restoreTask(ctx, input);
   await afterChange(ctx, day);
+}
+
+export async function setDayTypeAction(input: z.input<typeof setDayTypeInput>): Promise<void> {
+  const ctx = await requireContext();
+  await setDayType(ctx, input);
+  // A new day type changes which habits apply, so the counts change too.
+  await afterChange(ctx, input.date);
 }

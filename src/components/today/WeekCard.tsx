@@ -13,10 +13,13 @@ export function WeekCard({
   date,
   today,
   days,
+  children,
 }: {
   date: string;
   today: string;
   days: DayProgress[];
+  /** Shown under the week: the day's schedule. */
+  children?: React.ReactNode;
 }) {
   const byDate = new Map(days.map((d) => [d.date, d]));
   const arrow =
@@ -108,6 +111,7 @@ export function WeekCard({
           );
         })}
       </ol>
+      {children}
     </section>
   );
 }
