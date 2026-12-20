@@ -54,3 +54,16 @@ export function daySummary(items: { done: boolean; time: string | null }[]): str
   const left = `${open.length} ${open.length === 1 ? "step" : "steps"} left`;
   return `${left}${timed ? `, ${timed} at a set time` : ""}. ${progressMessage(done, items.length)}`;
 }
+
+/** The items with a set time, earliest first (done ones too: it's the day's plan). */
+export function schedule<T extends { time: string | null }>(items: T[]): (T & { time: string })[] {
+  return items
+    .filter((i): i is T & { time: string } => i.time !== null)
+    .sort((a, b) => a.time.localeCompare(b.time));
+}
+
+/** Where the "Now" line sits in a schedule: before the first item not yet past. */
+export function nowIndex(slots: { time: string }[], now: string): number {
+  const index = slots.findIndex((s) => s.time >= now);
+  return index === -1 ? slots.length : index;
+}
