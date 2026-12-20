@@ -1,11 +1,13 @@
-import type { DayItem, DayView } from "@/server/domain/day";
+import type { DayItem, DayType, DayView } from "@/server/domain/day";
 
 /** A change the user made, shown at once while it saves. */
 export type Change =
   | { type: "set-done"; id: string; done: boolean }
   | { type: "add"; areaId: string; item: DayItem }
   | { type: "remove"; id: string }
-  | { type: "restore"; areaId: string | null; item: DayItem; index: number };
+  | { type: "restore"; areaId: string | null; item: DayItem; index: number }
+  // Only the label changes at once; which habits apply comes back from the server.
+  | { type: "set-day-type"; dayType: DayType | null };
 
 /** Where an item sits: its area (null for otherTasks) and its index there. */
 export function locate(day: DayView, id: string): { areaId: string | null; index: number } | null {
@@ -26,6 +28,8 @@ export function applyChange(day: DayView, change: Change): DayView {
   });
 
   switch (change.type) {
+    case "set-day-type":
+      return { ...day, dayType: change.dayType };
     case "set-done":
       return mapItems((items) =>
         items.map((i) => (i.id === change.id ? { ...i, done: change.done } : i)),
