@@ -37,6 +37,7 @@ describe("buildDay", () => {
   const base = {
     date: "2026-12-18",
     dayType: null,
+    dayTypes: [],
     areas,
     habits: [],
     doneHabitIds: [],
@@ -99,13 +100,20 @@ describe("getDay", () => {
         habit_checks: { data: [{ habit_id: "h1" }] },
         tasks: { data: [] },
         days: { data: { day_type_id: gymDay } },
-        day_types: { data: [{ id: gymDay, name: "Gym day", color: "#ff6a3d" }] },
+        day_types: {
+          data: [
+            { id: gymDay, name: "Gym day", color: "#ff6a3d", deleted_at: null },
+            { id: restDay, name: "Rest day", color: "#1f9e8f", deleted_at: "2026-12-01T00:00:00Z" },
+          ],
+        },
       },
     );
 
     const day = await getDay({ userId, db }, { date: "2026-12-18" });
 
     expect(day.dayType).toEqual({ id: gymDay, name: "Gym day", color: "#ff6a3d" });
+    // Removed day types drop out of the picker.
+    expect(day.dayTypes).toEqual([{ id: gymDay, name: "Gym day", color: "#ff6a3d" }]);
     expect(day.areas[1]?.items).toEqual([
       { id: "h1", kind: "habit", title: "Habit h1", time: null, done: true },
     ]);
@@ -115,6 +123,21 @@ describe("getDay", () => {
     expect(byTable.habit_checks).toContainEqual(["eq", "date", "2026-12-18"]);
     expect(byTable.tasks).toContainEqual(["is", "deleted_at", null]);
     expect(byTable.areas).toContainEqual(["is", "archived_at", null]);
+  });
+
+  it("keeps a day's label when its day type was removed", async () => {
+    const { db } = fakeDb(
+      { data: [] },
+      {
+        days: { data: { day_type_id: restDay } },
+        day_types: {
+          data: [{ id: restDay, name: "Rest day", color: "#1f9e8f", deleted_at: "2026-12-01" }],
+        },
+      },
+    );
+    const day = await getDay({ userId, db }, { date: "2026-12-18" });
+    expect(day.dayType?.name).toBe("Rest day");
+    expect(day.dayTypes).toEqual([]);
   });
 
   it("rejects a date that isn't YYYY-MM-DD", async () => {

@@ -19,6 +19,8 @@ export type DayView = {
   date: string;
   /** The day type set for this date (Gym day, Rest day...), if any. */
   dayType: DayType | null;
+  /** The day types the user can pick from, in their order. */
+  dayTypes: DayType[];
   areas: DayArea[];
   /** Tasks whose area was archived or removed, so they never disappear. */
   otherTasks: DayItem[];
@@ -63,6 +65,7 @@ export function habitRunsOn(habit: Pick<HabitRow, "day_type_ids">, dayTypeId: st
 export function buildDay(rows: {
   date: string;
   dayType: DayType | null;
+  dayTypes: DayType[];
   areas: AreaRow[];
   habits: HabitRow[];
   doneHabitIds: string[];
@@ -94,7 +97,7 @@ export function buildDay(rows: {
     (area ? area.items : otherTasks).push(taskItem(task));
   }
 
-  return { date: rows.date, dayType: rows.dayType, areas, otherTasks };
+  return { date: rows.date, dayType: rows.dayType, dayTypes: rows.dayTypes, areas, otherTasks };
 }
 
 export const getDayInput = z.object({ date: dayString });
@@ -130,17 +133,27 @@ export async function getDay(ctx: Ctx, input: unknown): Promise<DayView> {
       .is("deleted_at", null)
       .order("created_at"),
     db.from("days").select("day_type_id").eq("user_id", userId).eq("date", date).maybeSingle(),
-    db.from("day_types").select("id, name, color").eq("user_id", userId),
+    db
+      .from("day_types")
+      .select("id, name, color, deleted_at")
+      .eq("user_id", userId)
+      .order("position")
+      .order("created_at"),
   ]);
 
   const failed = [areas, habits, checks, tasks, day, dayTypes].find((r) => r.error);
   if (failed?.error) throw new Error(`getDay failed: ${failed.error.message}`);
 
+  const types = (dayTypes.data ?? []).map(({ deleted_at, ...type }) => ({
+    type,
+    removed: deleted_at !== null,
+  }));
   return buildDay({
     date,
     // Looked up among all day types, so a day keeps its label even if that
     // type was later removed from the picker.
-    dayType: (dayTypes.data ?? []).find((t) => t.id === day.data?.day_type_id) ?? null,
+    dayType: types.find((t) => t.type.id === day.data?.day_type_id)?.type ?? null,
+    dayTypes: types.filter((t) => !t.removed).map((t) => t.type),
     areas: areas.data ?? [],
     habits: habits.data ?? [],
     doneHabitIds: (checks.data ?? []).map((c) => c.habit_id),

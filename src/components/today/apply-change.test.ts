@@ -13,6 +13,7 @@ const item = (id: string, done = false): DayItem => ({
 const day: DayView = {
   date: "2026-12-18",
   dayType: null,
+  dayTypes: [],
   areas: [
     { id: "body", name: "Body", color: "#ff6a3d", items: [item("a"), item("b", true)] },
     { id: "mind", name: "Mind", color: "#7a5af5", items: [item("c")] },
@@ -62,6 +63,16 @@ describe("applyChange", () => {
     const before = structuredClone(day);
     applyChange(day, { type: "remove", id: "a" });
     expect(day).toEqual(before);
+  });
+});
+
+describe("applyChange set-day-type", () => {
+  it("changes only the day's label", () => {
+    const gym = { id: "gym", name: "Gym day", color: "#ff6a3d" };
+    const next = applyChange(day, { type: "set-day-type", dayType: gym });
+    expect(next.dayType).toEqual(gym);
+    expect(next.areas).toBe(day.areas);
+    expect(applyChange(next, { type: "set-day-type", dayType: null }).dayType).toBeNull();
   });
 });
 
