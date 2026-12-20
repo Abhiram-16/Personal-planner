@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { daySummary, nextStep, percent, progressMessage, upNext } from "@/lib/progress";
+import {
+  daySummary,
+  nextStep,
+  nowIndex,
+  percent,
+  progressMessage,
+  schedule,
+  upNext,
+} from "@/lib/progress";
 
 describe("progressMessage", () => {
   it.each([
@@ -90,5 +98,31 @@ describe("daySummary", () => {
   it("falls back to the progress message for an empty or finished day", () => {
     expect(daySummary([])).toBe("Add a habit or task to start your climb.");
     expect(daySummary([item(null, true)])).toBe("Summit reached. Well climbed.");
+  });
+});
+
+describe("schedule", () => {
+  it("keeps only timed items, earliest first, done ones included", () => {
+    const items = [
+      { id: "read", time: null, done: false },
+      { id: "call", time: "17:30", done: false },
+      { id: "gym", time: "07:00", done: true },
+    ];
+    expect(schedule(items).map((i) => i.id)).toEqual(["gym", "call"]);
+  });
+});
+
+describe("nowIndex", () => {
+  const slots = [{ time: "07:00" }, { time: "12:00" }, { time: "18:00" }];
+
+  it("sits before the first item not yet past", () => {
+    expect(nowIndex(slots, "06:00")).toBe(0);
+    expect(nowIndex(slots, "12:00")).toBe(1);
+    expect(nowIndex(slots, "13:15")).toBe(2);
+  });
+
+  it("goes last when everything is past", () => {
+    expect(nowIndex(slots, "23:00")).toBe(3);
+    expect(nowIndex([], "09:00")).toBe(0);
   });
 });
