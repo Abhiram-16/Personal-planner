@@ -5,10 +5,11 @@ import {
   addTaskAction,
   removeTaskAction,
   restoreTaskAction,
+  setDayTypeAction,
   toggleHabitAction,
   toggleTaskAction,
 } from "@/app/today-actions";
-import type { DayArea, DayItem, DayView } from "@/server/domain/day";
+import type { DayArea, DayItem, DayType, DayView } from "@/server/domain/day";
 import { applyChange, type Change, locate } from "./apply-change";
 import type { ToastMessage } from "./UndoToast";
 
@@ -85,5 +86,20 @@ export function useToday(day: DayView) {
     );
   }
 
-  return { view, popped, toast, closeToast, tick, remove, add };
+  function setDayType(dayType: DayType | null) {
+    const before = view.dayType;
+    if (before?.id === dayType?.id) return;
+    const apply = (to: DayType | null) =>
+      save({ type: "set-day-type", dayType: to }, () =>
+        setDayTypeAction({ date: view.date, dayTypeId: to?.id ?? null }),
+      );
+    apply(dayType);
+    setToast({
+      id: Date.now(),
+      text: dayType ? `Day type: ${dayType.name}` : "Day type cleared",
+      undo: () => apply(before),
+    });
+  }
+
+  return { view, popped, toast, closeToast, tick, remove, add, setDayType };
 }

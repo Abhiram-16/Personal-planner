@@ -38,6 +38,7 @@ const PATHS = {
   ),
   left: <path d="m15 6-6 6 6 6" />,
   right: <path d="m9 6 6 6-6 6" />,
+  down: <path d="m6 9 6 6 6-6" />,
   flag: (
     <>
       <path d="M5 21V4" />
