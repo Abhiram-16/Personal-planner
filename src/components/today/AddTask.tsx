@@ -2,8 +2,9 @@
 
 import { useId, useState } from "react";
 import type { DayArea } from "@/server/domain/day";
+import { AddButton } from "./AddButton";
 
-/** The dashed "Add a task" tile: a title and the area it belongs to. Enter adds. */
+/** The dashed "Add a task" tile: a title and the area it belongs to. Enter or + adds. */
 export function AddTask({
   areas,
   onAdd,
@@ -28,12 +29,7 @@ export function AddTask({
         setTitle("");
       }}
     >
-      <span
-        className="grid size-7 flex-none place-items-center rounded-[9px] bg-primary text-lg leading-none font-bold text-on-primary"
-        aria-hidden="true"
-      >
-        +
-      </span>
+      <AddButton label="Add task" inputId={`${id}-title`} empty={!title.trim()} />
       <label htmlFor={`${id}-title`} className="sr-only">
         New task
       </label>

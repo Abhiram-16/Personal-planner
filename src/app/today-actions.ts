@@ -6,9 +6,17 @@ import { requireContext } from "@/server/auth";
 import type { Ctx } from "@/server/domain/context";
 import type { DayItem } from "@/server/domain/day";
 import { setDayType, type setDayTypeInput } from "@/server/domain/days";
-import { toggleHabit, type toggleHabitInput } from "@/server/domain/habits";
+import {
+  type habitIdInput,
+  removeHabit,
+  restoreHabit,
+  toggleHabit,
+  type toggleHabitInput,
+} from "@/server/domain/habits";
 import { saveDayProgress } from "@/server/domain/progress";
 import {
+  addReminder,
+  type addReminderInput,
   addTask,
   type addTaskInput,
   removeTask,
@@ -17,6 +25,15 @@ import {
   toggleTask,
   type toggleTaskInput,
 } from "@/server/domain/tasks";
+import {
+  addTracker,
+  type addTrackerInput,
+  removeTracker,
+  restoreTracker,
+  setTrackerValue,
+  type setTrackerValueInput,
+  type trackerIdInput,
+} from "@/server/domain/trackers";
 
 // Server actions for the Today page. Each one is a public endpoint: it checks
 // the session, lets the domain function validate the input, saves the day's
@@ -37,6 +54,24 @@ export async function toggleHabitAction(input: z.input<typeof toggleHabitInput>)
   const ctx = await requireContext();
   await toggleHabit(ctx, input);
   await afterChange(ctx, input.date);
+}
+
+export async function removeHabitAction(
+  day: string,
+  input: z.input<typeof habitIdInput>,
+): Promise<void> {
+  const ctx = await requireContext();
+  await removeHabit(ctx, input);
+  await afterChange(ctx, day);
+}
+
+export async function restoreHabitAction(
+  day: string,
+  input: z.input<typeof habitIdInput>,
+): Promise<void> {
+  const ctx = await requireContext();
+  await restoreHabit(ctx, input);
+  await afterChange(ctx, day);
 }
 
 export async function addTaskAction(input: z.input<typeof addTaskInput>): Promise<DayItem> {
@@ -78,4 +113,35 @@ export async function setDayTypeAction(input: z.input<typeof setDayTypeInput>): 
   await setDayType(ctx, input);
   // A new day type changes which habits apply, so the counts change too.
   await afterChange(ctx, input.date);
+}
+
+// Reminders and trackers have their own cards and don't count as steps, so
+// these only refresh the page. Ticking or removing a reminder uses the task
+// actions above.
+
+export async function addReminderAction(input: z.input<typeof addReminderInput>): Promise<void> {
+  await addReminder(await requireContext(), input);
+  refresh();
+}
+
+export async function addTrackerAction(input: z.input<typeof addTrackerInput>): Promise<void> {
+  await addTracker(await requireContext(), input);
+  refresh();
+}
+
+export async function setTrackerValueAction(
+  input: z.input<typeof setTrackerValueInput>,
+): Promise<void> {
+  await setTrackerValue(await requireContext(), input);
+  refresh();
+}
+
+export async function removeTrackerAction(input: z.input<typeof trackerIdInput>): Promise<void> {
+  await removeTracker(await requireContext(), input);
+  refresh();
+}
+
+export async function restoreTrackerAction(input: z.input<typeof trackerIdInput>): Promise<void> {
+  await restoreTracker(await requireContext(), input);
+  refresh();
 }

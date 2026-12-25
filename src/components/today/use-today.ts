@@ -3,7 +3,9 @@
 import { startTransition, useCallback, useOptimistic, useState } from "react";
 import {
   addTaskAction,
+  removeHabitAction,
   removeTaskAction,
+  restoreHabitAction,
   restoreTaskAction,
   setDayTypeAction,
   toggleHabitAction,
@@ -28,6 +30,11 @@ export function useToday(day: DayView) {
   const [popped, setPopped] = useState<string | null>(null);
   // Stable, so the toast's timer doesn't restart on every re-render.
   const closeToast = useCallback(() => setToast(null), []);
+  /** Shows a message, with Undo when the change can be reversed. */
+  const notify = useCallback(
+    (text: string, undo?: () => void) => setToast({ id: Date.now(), text, undo }),
+    [],
+  );
 
   function save(change: Change, write: () => Promise<unknown>) {
     startTransition(async () => {
@@ -62,13 +69,20 @@ export function useToday(day: DayView) {
   function remove(item: DayItem) {
     const place = locate(view, item.id);
     if (!place) return;
-    save({ type: "remove", id: item.id }, () => removeTaskAction(view.date, { taskId: item.id }));
+    const habit = item.kind === "habit";
+    save({ type: "remove", id: item.id }, () =>
+      habit
+        ? removeHabitAction(view.date, { habitId: item.id })
+        : removeTaskAction(view.date, { taskId: item.id }),
+    );
     setToast({
       id: Date.now(),
-      text: `Removed: ${item.title}`,
+      text: `Removed${habit ? " habit" : ""}: ${item.title}`,
       undo: () =>
         save({ type: "restore", item, ...place }, () =>
-          restoreTaskAction(view.date, { taskId: item.id }),
+          habit
+            ? restoreHabitAction(view.date, { habitId: item.id })
+            : restoreTaskAction(view.date, { taskId: item.id }),
         ),
     });
   }
@@ -101,5 +115,5 @@ export function useToday(day: DayView) {
     });
   }
 
-  return { view, popped, toast, closeToast, tick, remove, add, setDayType };
+  return { view, popped, toast, closeToast, notify, tick, remove, add, setDayType };
 }

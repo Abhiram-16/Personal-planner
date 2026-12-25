@@ -2,6 +2,8 @@ import { addDays, isDayString, localDate, weekOf } from "@/lib/dates";
 import { getCurrentProfile, requireContext } from "@/server/auth";
 import { getDay } from "@/server/domain/day";
 import { getProgress } from "@/server/domain/progress";
+import { getReminders } from "@/server/domain/tasks";
+import { getTrackers } from "@/server/domain/trackers";
 import { Mountain } from "./Mountain";
 import { TodayBoard } from "./TodayBoard";
 
@@ -10,8 +12,8 @@ const HISTORY_DAYS = 400;
 
 /**
  * Loads the day on screen (today, in the user's own time zone, unless the
- * link names another date), its week, and the saved progress the streak
- * needs, and hands them to the interactive board.
+ * link names another date): its plan, the saved progress the week and streak
+ * need, and that day's trackers and reminders. Then hands them to the board.
  */
 export async function TodayList({ searchParams }: { searchParams: Promise<{ date?: unknown }> }) {
   const ctx = await requireContext();
@@ -23,8 +25,22 @@ export async function TodayList({ searchParams }: { searchParams: Promise<{ date
   const week = weekOf(date);
   const from = [addDays(today, -HISTORY_DAYS), week[0]!].sort()[0]!;
   const to = [today, week[6]!].sort()[1]!;
-  const [day, history] = await Promise.all([getDay(ctx, { date }), getProgress(ctx, { from, to })]);
-  return <TodayBoard day={day} today={today} history={history} name={profile.firstName} />;
+  const [day, history, trackers, reminders] = await Promise.all([
+    getDay(ctx, { date }),
+    getProgress(ctx, { from, to }),
+    getTrackers(ctx, { date }),
+    getReminders(ctx, { date, timeZone: profile.timezone }),
+  ]);
+  return (
+    <TodayBoard
+      day={day}
+      today={today}
+      history={history}
+      trackers={trackers}
+      reminders={reminders}
+      name={profile.firstName}
+    />
+  );
 }
 
 /** Shown while today loads. Same shapes as the real thing, so nothing jumps. */
