@@ -14,6 +14,7 @@ function idsFor(user: string) {
     dayType: `20000000-0000-4000-8000-${tail}`,
     habit: `30000000-0000-4000-8000-${tail}`,
     task: `40000000-0000-4000-8000-${tail}`,
+    tracker: `50000000-0000-4000-8000-${tail}`,
   };
 }
 
@@ -43,6 +44,14 @@ async function addSampleRows(db: PGlite, user: string) {
   await db.query(
     "insert into public.days (user_id, date, day_type_id, win) values ($1, '2026-12-15', $2, 'Ran 5k')",
     [user, id.dayType],
+  );
+  await db.query(
+    "insert into public.trackers (id, user_id, name, kind, start_date) values ($1, $2, 'Yoga', 'check', '2026-11-01')",
+    [id.tracker, user],
+  );
+  await db.query(
+    "insert into public.tracker_logs (user_id, tracker_id, date, value) values ($1, $2, '2026-12-15', 1)",
+    [user, id.tracker],
   );
 }
 
@@ -104,6 +113,24 @@ const tables: TableSpec[] = [
     insert: (o) => ["insert into public.days (user_id, date) values ($1, '2026-12-16')", [o]],
     edit: "win = 'Changed'",
     deletable: false,
+  },
+  {
+    table: "trackers",
+    insert: (o) => [
+      "insert into public.trackers (user_id, name, kind, start_date) values ($1, 'X', 'counter', '2026-12-16')",
+      [o],
+    ],
+    edit: "name = 'Changed'",
+    deletable: false,
+  },
+  {
+    table: "tracker_logs",
+    insert: (o) => [
+      "insert into public.tracker_logs (user_id, tracker_id, date, value) values ($1, $2, '2026-12-16', 2)",
+      [o, idsFor(o).tracker],
+    ],
+    edit: "value = 3",
+    deletable: true,
   },
 ];
 
@@ -249,6 +276,11 @@ describe.each([
         "a check on someone else's habit",
         "insert into public.habit_checks (habit_id, date) values ($1, '2026-12-17')",
         [theirs.habit],
+      ],
+      [
+        "a log on someone else's tracker",
+        "insert into public.tracker_logs (tracker_id, date, value) values ($1, '2026-12-17', 1)",
+        [theirs.tracker],
       ],
       [
         "a day with someone else's day type",
