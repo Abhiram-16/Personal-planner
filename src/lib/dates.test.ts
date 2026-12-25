@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
   addDays,
+  daysBetween,
   formatDay,
   formatDayWith,
   formatTime,
   isDayString,
+  isTimeZone,
   localDate,
   weekOf,
   weekStart,
@@ -100,5 +102,22 @@ describe("formatDayWith", () => {
     expect(formatDayWith("2026-12-01", { month: "long", year: "numeric" }, "en-GB")).toBe(
       "December 2026",
     );
+  });
+});
+
+describe("daysBetween", () => {
+  it("counts whole days either way, across months and leap days", () => {
+    expect(daysBetween("2026-12-19", "2026-12-19")).toBe(0);
+    expect(daysBetween("2026-11-01", "2026-12-19")).toBe(48);
+    expect(daysBetween("2028-02-28", "2028-03-01")).toBe(2);
+    expect(daysBetween("2026-12-19", "2026-12-18")).toBe(-1);
+  });
+});
+
+describe("isTimeZone", () => {
+  it("knows real zones and refuses made-up ones", () => {
+    expect(isTimeZone("Asia/Kolkata")).toBe(true);
+    expect(isTimeZone("America/New_York")).toBe(true);
+    expect(isTimeZone("Mars/Base")).toBe(false);
   });
 });

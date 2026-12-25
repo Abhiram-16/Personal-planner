@@ -1,6 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fakeDb } from "@/server/domain/fake-db";
-import { toggleHabit } from "@/server/domain/habits";
+import { removeHabit, restoreHabit, toggleHabit } from "@/server/domain/habits";
 
 const userId = "00000000-0000-4000-8000-00000000000a";
 const habitId = "30000000-0000-4000-8000-000000000001";
@@ -46,5 +46,41 @@ describe("toggleHabit", () => {
     await expect(
       toggleHabit({ userId, db }, { habitId, date: "2026-12-18", done: true }),
     ).rejects.toThrow("toggleHabit failed: boom");
+  });
+});
+
+describe("removeHabit and restoreHabit", () => {
+  const now = "2026-12-18T09:15:00.000Z";
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(now));
+  });
+  afterEach(() => vi.useRealTimers());
+
+  it.each([
+    ["removeHabit", () => removeHabit, { deleted_at: now }],
+    ["restoreHabit", () => restoreHabit, { deleted_at: null }],
+  ] as const)("%s changes only the user's habit", async (_name, pick, change) => {
+    const { db, calls } = fakeDb({});
+    await pick()({ userId, db }, { habitId });
+    expect(calls).toEqual([
+      ["from", "habits"],
+      ["update", change],
+      ["eq", "user_id", userId],
+      ["eq", "id", habitId],
+    ]);
+  });
+
+  it("rejects a bad habit id", async () => {
+    const { db, calls } = fakeDb({});
+    await expect(removeHabit({ userId, db }, { habitId: "nope" })).rejects.toThrow();
+    expect(calls).toEqual([]);
+  });
+
+  it("reports a database error", async () => {
+    const { db } = fakeDb({ error: { message: "boom" } });
+    await expect(restoreHabit({ userId, db }, { habitId })).rejects.toThrow(
+      "restoreHabit failed: boom",
+    );
   });
 });

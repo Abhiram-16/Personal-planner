@@ -130,6 +130,8 @@ export async function getDay(ctx: Ctx, input: unknown): Promise<DayView> {
       .select("id, area_id, title, time, done_at")
       .eq("user_id", userId)
       .eq("date", date)
+      // Reminders (carry_over) have their own card and don't count as steps.
+      .eq("carry_over", false)
       .is("deleted_at", null)
       .order("created_at"),
     db.from("days").select("day_type_id").eq("user_id", userId).eq("date", date).maybeSingle(),

@@ -30,7 +30,7 @@ export function withDay(days: DayProgress[], day: DayProgress): DayProgress[] {
   return [...days.filter((d) => d.date !== day.date), day];
 }
 
-/** The link for a day: today is the plain Today page. */
-export function dayHref(day: string, today: string): string {
-  return day === today ? "/" : `/?date=${day}`;
+/** The link for a day on a page (Today by default): today is the plain page. */
+export function dayHref(day: string, today: string, page = "/"): string {
+  return day === today ? page : `${page}?date=${day}`;
 }
