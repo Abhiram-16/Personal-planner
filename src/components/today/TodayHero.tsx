@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { useEffect } from "react";
 import { inkOn } from "@/lib/colors";
-import { addDays, formatDay, formatTime } from "@/lib/dates";
+import { formatDay, formatTime } from "@/lib/dates";
 import { greeting } from "@/lib/greeting";
 import { daySummary, nextStep, percent } from "@/lib/progress";
 import { skyAt } from "@/lib/sky";
 import { dayHref } from "@/lib/streak";
 import type { DayItem, DayType, DayView } from "@/server/domain/day";
+import { DayNav } from "@/components/DayNav";
 import { Icon } from "@/components/icons";
 import { useNow } from "@/components/use-now";
 import { allItems, progress } from "./apply-change";
@@ -77,26 +78,7 @@ export function TodayHero({
         </h1>
         <p className="max-w-[34ch] text-[17px]">{daySummary(items)}</p>
         <div className="flex flex-wrap items-center gap-2.5">
-          <nav
-            aria-label="Day"
-            className="inline-flex h-11 items-center rounded-full border border-line bg-card text-sm font-semibold"
-          >
-            <Link
-              href={dayHref(addDays(view.date, -1), today)}
-              className="grid size-11 place-items-center rounded-full text-mute hover:text-ink"
-              aria-label="Previous day"
-            >
-              <Icon name="left" className="size-[18px]" />
-            </Link>
-            <span className="px-0.5">{formatDay(view.date)}</span>
-            <Link
-              href={dayHref(addDays(view.date, 1), today)}
-              className="grid size-11 place-items-center rounded-full text-mute hover:text-ink"
-              aria-label="Next day"
-            >
-              <Icon name="right" className="size-[18px]" />
-            </Link>
-          </nav>
+          <DayNav date={view.date} today={today} />
           <DayTypePicker current={view.dayType} options={view.dayTypes} onPick={onDayType} />
           {streak > 0 && (
             <Chip>
@@ -155,7 +137,13 @@ export function TodayHero({
             </button>
           ) : (
             total > 0 && (
-              <p className="glass px-4 py-3 font-semibold">Everything done. Enjoy the view.</p>
+              <Link
+                href={dayHref(view.date, today, "/journal")}
+                className="glass flex items-center gap-2 px-4 py-3 font-semibold transition hover:bg-white/90"
+              >
+                Everything done. Write the day&apos;s win
+                <Icon name="right" className="size-[18px]" />
+              </Link>
             )
           )}
         </div>
