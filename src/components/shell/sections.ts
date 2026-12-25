@@ -14,5 +14,5 @@ export const SECTIONS: Section[] = [
   { id: "today", label: "Today", short: "Today", icon: "today", href: "/" },
   { id: "health", label: "Health", short: "Health", icon: "health", href: null },
   { id: "money", label: "Money and home", short: "Money", icon: "money", href: null },
-  { id: "journal", label: "Journal", short: "Journal", icon: "journal", href: null },
+  { id: "journal", label: "Journal", short: "Journal", icon: "journal", href: "/journal" },
 ];
