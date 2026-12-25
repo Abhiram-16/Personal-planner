@@ -122,6 +122,7 @@ describe("getDay", () => {
     }
     expect(byTable.habit_checks).toContainEqual(["eq", "date", "2026-12-18"]);
     expect(byTable.tasks).toContainEqual(["is", "deleted_at", null]);
+    expect(byTable.tasks).toContainEqual(["eq", "carry_over", false]);
     expect(byTable.areas).toContainEqual(["is", "archived_at", null]);
   });
 

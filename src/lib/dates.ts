@@ -74,3 +74,18 @@ export function formatDayWith(
 ): string {
   return utc(day).toLocaleDateString(locale, { ...options, timeZone: "UTC" });
 }
+
+/** Whole days from `from` to `to` (negative when `to` is earlier). */
+export function daysBetween(from: string, to: string): number {
+  return Math.round((utc(to).getTime() - utc(from).getTime()) / 86_400_000);
+}
+
+/** True for a time zone this runtime knows, such as "Asia/Kolkata". */
+export function isTimeZone(value: string): boolean {
+  try {
+    new Intl.DateTimeFormat("en", { timeZone: value });
+    return true;
+  } catch {
+    return false;
+  }
+}

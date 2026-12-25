@@ -73,5 +73,7 @@ describe("dayHref", () => {
   it("links today to the plain page and other days by date", () => {
     expect(dayHref("2026-12-19", "2026-12-19")).toBe("/");
     expect(dayHref("2026-12-18", "2026-12-19")).toBe("/?date=2026-12-18");
+    expect(dayHref("2026-12-19", "2026-12-19", "/journal")).toBe("/journal");
+    expect(dayHref("2026-12-18", "2026-12-19", "/journal")).toBe("/journal?date=2026-12-18");
   });
 });

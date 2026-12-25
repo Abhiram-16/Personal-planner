@@ -32,3 +32,29 @@ export async function toggleHabit(ctx: Ctx, input: unknown): Promise<void> {
 
   if (error) throw new Error(`toggleHabit failed: ${error.message}`);
 }
+
+export const habitIdInput = z.object({ habitId: rowId });
+
+/**
+ * Moves a habit to the trash. It leaves every day from then on, and its
+ * checks stay so restoring it brings its history back.
+ */
+export async function removeHabit(ctx: Ctx, input: unknown): Promise<void> {
+  const { habitId } = habitIdInput.parse(input);
+  await setDeleted(ctx, habitId, new Date().toISOString(), "removeHabit");
+}
+
+/** Brings a habit back from the trash. */
+export async function restoreHabit(ctx: Ctx, input: unknown): Promise<void> {
+  const { habitId } = habitIdInput.parse(input);
+  await setDeleted(ctx, habitId, null, "restoreHabit");
+}
+
+async function setDeleted(ctx: Ctx, habitId: string, deletedAt: string | null, name: string) {
+  const { error } = await ctx.db
+    .from("habits")
+    .update({ deleted_at: deletedAt })
+    .eq("user_id", ctx.userId)
+    .eq("id", habitId);
+  if (error) throw new Error(`${name} failed: ${error.message}`);
+}
