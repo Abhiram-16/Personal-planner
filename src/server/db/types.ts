@@ -290,6 +290,85 @@ export type Database = {
           },
         ];
       };
+      tracker_logs: {
+        Row: {
+          created_at: string;
+          date: string;
+          tracker_id: string;
+          updated_at: string;
+          user_id: string;
+          value: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          date: string;
+          tracker_id: string;
+          updated_at?: string;
+          user_id?: string;
+          value: number;
+        };
+        Update: {
+          created_at?: string;
+          date?: string;
+          tracker_id?: string;
+          updated_at?: string;
+          user_id?: string;
+          value?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "tracker_logs_user_id_tracker_id_fkey";
+            columns: ["user_id", "tracker_id"];
+            isOneToOne: false;
+            referencedRelation: "trackers";
+            referencedColumns: ["user_id", "id"];
+          },
+        ];
+      };
+      trackers: {
+        Row: {
+          archived_at: string | null;
+          created_at: string;
+          deleted_at: string | null;
+          id: string;
+          kind: string;
+          name: string;
+          position: number;
+          start_date: string;
+          unit: string | null;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          archived_at?: string | null;
+          created_at?: string;
+          deleted_at?: string | null;
+          id?: string;
+          kind: string;
+          name: string;
+          position?: number;
+          start_date: string;
+          unit?: string | null;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Update: {
+          archived_at?: string | null;
+          created_at?: string;
+          deleted_at?: string | null;
+          id?: string;
+          kind?: string;
+          name?: string;
+          position?: number;
+          start_date?: string;
+          unit?: string | null;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: {
       [_ in never]: never;
