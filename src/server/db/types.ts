@@ -216,24 +216,42 @@ export type Database = {
       };
       profiles: {
         Row: {
+          background: string;
           created_at: string;
+          custom_color: string | null;
           display_name: string | null;
           id: string;
+          palette: string;
+          sky_glow: string;
+          text_size: string;
+          theme: string;
           timezone: string;
           updated_at: string;
         };
         ComputedFields: never;
         Insert: {
+          background?: string;
           created_at?: string;
+          custom_color?: string | null;
           display_name?: string | null;
           id: string;
+          palette?: string;
+          sky_glow?: string;
+          text_size?: string;
+          theme?: string;
           timezone?: string;
           updated_at?: string;
         };
         Update: {
+          background?: string;
           created_at?: string;
+          custom_color?: string | null;
           display_name?: string | null;
           id?: string;
+          palette?: string;
+          sky_glow?: string;
+          text_size?: string;
+          theme?: string;
           timezone?: string;
           updated_at?: string;
         };
