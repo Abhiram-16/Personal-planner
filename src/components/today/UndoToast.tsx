@@ -32,7 +32,7 @@ export function UndoToast({
           {message.undo && (
             <button
               type="button"
-              className="h-11 flex-none rounded-[10px] bg-acc px-3.5 font-bold text-[#1d1a17]"
+              className="h-11 flex-none rounded-[10px] bg-soft px-3.5 font-bold text-soft-ink"
               onClick={() => {
                 message.undo?.();
                 onClose();

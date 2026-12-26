@@ -38,7 +38,7 @@ export function UpNext({
         <div className="relative pb-4">
           <div className="absolute inset-x-7 -bottom-2 h-10 rounded-[18px] bg-card2 opacity-60" />
           <div className="absolute inset-x-3.5 bottom-0 h-10 rounded-[18px] bg-card2" />
-          <div className="relative flex flex-col gap-3 rounded-[20px] border border-line bg-card p-4 shadow-[0_14px_26px_-20px_rgb(30_40_50/0.4)]">
+          <div className="relative flex flex-col gap-3 rounded-[20px] border border-line bg-card p-4 shadow-[0_14px_26px_-20px_color-mix(in_srgb,var(--ink)_40%,transparent)]">
             <div className="flex flex-wrap items-center gap-2">
               <span
                 className="inline-flex h-[26px] items-center gap-1.5 rounded-full px-2.5 text-[13px] font-bold"

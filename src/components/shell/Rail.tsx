@@ -7,7 +7,7 @@ export function Rail({ current }: { current: Section["id"] | "settings" }) {
   return (
     <nav
       aria-label="Sections"
-      className="sticky top-8 z-10 my-3.5 ml-3.5 hidden h-[calc(100dvh-64px)] flex-col items-center gap-1.5 self-start rounded-[24px] bg-rail py-3.5 text-rail-ink lg:flex"
+      className="sticky top-8 z-10 my-3.5 ml-3.5 hidden h-[calc(100dvh/var(--zoom)-64px)] flex-col items-center gap-1.5 self-start rounded-[24px] bg-rail py-3.5 text-rail-ink lg:flex"
     >
       <RailMark />
       {SECTIONS.map((section) => {
