@@ -2,20 +2,21 @@ import { z } from "zod";
 import { addDays, isTimeZone, localDate } from "@/lib/dates";
 import type { Ctx } from "@/server/domain/context";
 import { type DayItem, taskItem } from "@/server/domain/day";
-import { dayString, rowId } from "@/server/domain/inputs";
+import { dayString, rowId, timeString } from "@/server/domain/inputs";
 
 export const addTaskInput = z.object({
   areaId: rowId,
   date: dayString,
   title: z.string().trim().min(1, "Give the task a name").max(500),
+  time: timeString.nullable().default(null),
 });
 
-/** Adds a task to an area on a date. */
+/** Adds a task to an area on a date, at a time if one is given. */
 export async function addTask(ctx: Ctx, input: unknown): Promise<DayItem> {
-  const { areaId, date, title } = addTaskInput.parse(input);
+  const { areaId, date, title, time } = addTaskInput.parse(input);
   const { data, error } = await ctx.db
     .from("tasks")
-    .insert({ user_id: ctx.userId, area_id: areaId, date, title })
+    .insert({ user_id: ctx.userId, area_id: areaId, date, title, time })
     .select("id, area_id, title, time, done_at")
     .single();
   if (error) throw new Error(`addTask failed: ${error.message}`);
