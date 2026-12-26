@@ -1,3 +1,4 @@
+import { lineColor } from "@/lib/colors";
 import type { DayArea, DayItem, DayView } from "@/server/domain/day";
 import { AddTask } from "./AddTask";
 import { OTHER, progress } from "./apply-change";
@@ -82,7 +83,10 @@ function AreaGroup({ area, children }: { area: DayArea; children: React.ReactNod
         >
           <span
             className="block h-full rounded-full transition-[width] duration-500 ease-(--ease)"
-            style={{ width: total ? `${(done / total) * 100}%` : 0, background: area.color }}
+            style={{
+              width: total ? `${(done / total) * 100}%` : 0,
+              background: lineColor(area.color),
+            }}
           />
         </span>
       </div>

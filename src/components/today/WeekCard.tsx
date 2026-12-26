@@ -79,7 +79,7 @@ export function WeekCard({
                     value={share}
                     size={40}
                     stroke={4}
-                    color={selected ? "var(--on-primary)" : "var(--acc)"}
+                    color={selected ? "var(--on-primary)" : "var(--acc-line)"}
                     track={
                       selected
                         ? "color-mix(in srgb, var(--on-primary) 25%, transparent)"
@@ -99,7 +99,7 @@ export function WeekCard({
                       aria-hidden="true"
                     >
                       <path d="M1 1V13" stroke="var(--ink)" strokeWidth={1.6} />
-                      <path d="M1 1 9 3.5 1 6Z" style={{ fill: "var(--acc)" }} />
+                      <path d="M1 1 9 3.5 1 6Z" style={{ fill: "var(--acc-line)" }} />
                     </svg>
                   )}
                 </span>
