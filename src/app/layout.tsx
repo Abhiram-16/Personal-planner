@@ -13,6 +13,9 @@ const urbanist = Urbanist({
 export const metadata: Metadata = {
   title: "Summit",
   description: "A calm daily planner for building discipline across every area of life.",
+  applicationName: "Summit",
+  // Opened from the home screen or the Dock, it runs in its own window.
+  appleWebApp: { capable: true, title: "Summit", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {
