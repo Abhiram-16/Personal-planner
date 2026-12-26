@@ -20,7 +20,7 @@ export function AddTask({
 
   return (
     <form
-      className="mt-2 flex min-h-[54px] items-center gap-3 rounded-2xl border-[1.5px] border-dashed border-soft-ink/35 bg-soft/55 py-1 pr-1.5 pl-2.5 text-soft-ink focus-within:border-soft-ink/70"
+      className="mt-2 flex min-h-[54px] items-center gap-3 rounded-2xl border-[1.5px] border-dashed border-soft-ink/35 bg-soft/55 py-1 pr-1.5 pl-2.5 text-soft-ink focus-within:border-solid focus-within:border-soft-ink"
       onSubmit={(event) => {
         event.preventDefault();
         const trimmed = title.trim();
@@ -42,7 +42,7 @@ export function AddTask({
           if (event.key === "Escape") setTitle("");
         }}
         placeholder="Add a task"
-        className="h-11 min-w-0 flex-1 bg-transparent font-semibold placeholder:text-soft-ink focus:outline-none"
+        className="h-11 min-w-0 flex-1 bare-input bg-transparent font-semibold placeholder:text-soft-ink"
         enterKeyHint="done"
       />
       <label htmlFor={`${id}-area`} className="sr-only">

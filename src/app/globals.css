@@ -170,6 +170,25 @@ h3 {
   outline-offset: 2px;
 }
 
+/* Text fields get a calm focus instead of the coral ring: a field with its own
+   border darkens it and gains a soft halo. A bare field inside a tile
+   (.bare-input) leaves focus to its tile, which shows it on its own border. */
+:where(
+  input:not([type="checkbox"], [type="radio"], [type="range"]),
+  textarea,
+  select
+):focus-visible,
+.field-shell:focus-within {
+  outline: none;
+  border-color: color-mix(in srgb, var(--ink) 55%, var(--card));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ink) 10%, transparent);
+}
+
+.bare-input:focus-visible {
+  border-color: transparent;
+  box-shadow: none;
+}
+
 /* Round tick for habits and tasks. --c is the area colour, --check the mark colour
    that reads on it. 30px to see, 44px to tap. The ring is mixed toward ink so light
    area colours (amber) still stand out from the card in both themes. */
