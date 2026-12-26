@@ -26,6 +26,9 @@ describe.each(combos)("$name", ({ s, b }) => {
     ["soft tint text", () => contrast(b.softInk, b.soft), AA],
     ["rail icons", () => contrast(b.railInk, b.rail), UI],
     ["primary buttons stand out from cards", () => contrast(b.primary, s.card), UI],
+    ["the focus ring shows on cards", () => contrast(b.primary, s.card), UI],
+    ["the focus ring shows on the frame", () => contrast(b.primary, s.bg), UI],
+    ["tint text (errors, hints) on cards", () => contrast(b.softInk, s.card), AA],
   ] as const)("%s", (_label, ratio, minimum) => {
     expect(ratio()).toBeGreaterThanOrEqual(minimum);
   });
