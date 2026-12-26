@@ -82,7 +82,7 @@ export function TodayHero({
           <DayTypePicker current={view.dayType} options={view.dayTypes} onPick={onDayType} />
           {streak > 0 && (
             <Chip>
-              <Icon name="flag" className="size-4 text-acc" />
+              <Icon name="flag" className="size-4 text-[var(--acc-line)]" />
               {streak}-day summit streak
             </Chip>
           )}
@@ -97,7 +97,7 @@ export function TodayHero({
               value={total ? done / total : 0}
               size={48}
               stroke={6}
-              color="var(--acc)"
+              color="var(--acc-glass)"
               track="rgb(22 37 46 / 0.12)"
             />
             <span>

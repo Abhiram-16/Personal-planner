@@ -26,7 +26,7 @@ export function Schedule({
   const slots = schedule(allItems(view));
   const nowAt = isToday && now ? nowIndex(slots, hhmm(now)) : null;
   const nowLine = now && (
-    <li className="my-1 flex items-center gap-2 text-[13px] font-bold after:h-0.5 after:flex-1 after:rounded-full after:bg-acc">
+    <li className="my-1 flex items-center gap-2 text-[13px] font-bold after:h-0.5 after:flex-1 after:rounded-full after:bg-[var(--acc-line)]">
       Now · {formatTime(hhmm(now))}
     </li>
   );
