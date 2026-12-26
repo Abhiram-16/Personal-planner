@@ -36,10 +36,42 @@ describe("addTask", () => {
     });
     expect(calls).toEqual([
       ["from", "tasks"],
-      ["insert", { user_id: userId, area_id: areaId, date: "2026-12-18", title: "Call the bank" }],
+      [
+        "insert",
+        {
+          user_id: userId,
+          area_id: areaId,
+          date: "2026-12-18",
+          title: "Call the bank",
+          time: null,
+        },
+      ],
       ["select", "id, area_id, title, time, done_at"],
       ["single"],
     ]);
+  });
+
+  it("adds a task at a time", async () => {
+    const { db, byTable } = fakeDb({
+      data: { id: taskId, area_id: areaId, title: "Gym", time: "19:00:00", done_at: null },
+    });
+    const item = await addTask(
+      { userId, db },
+      { areaId, date: "2026-12-18", title: "Gym", time: "19:00" },
+    );
+    expect(item.time).toBe("19:00");
+    expect(byTable.tasks?.[0]).toEqual([
+      "insert",
+      { user_id: userId, area_id: areaId, date: "2026-12-18", title: "Gym", time: "19:00" },
+    ]);
+  });
+
+  it.each(["7pm", "24:00", "9:00"])("rejects the time %j", async (time) => {
+    const { db, calls } = fakeDb({});
+    await expect(
+      addTask({ userId, db }, { areaId, date: "2026-12-18", title: "Gym", time }),
+    ).rejects.toThrow();
+    expect(calls).toEqual([]);
   });
 
   it.each(["", "   ", "x".repeat(501)])("rejects the title %j", async (title) => {
