@@ -1,9 +1,17 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { updateSession } from "@/server/db/session";
 
-/** Paths anyone can open. API routes check their own auth (cookies or keys). */
-function isPublicPath(path: string): boolean {
-  return path === "/login" || path.startsWith("/auth/") || path.startsWith("/api/");
+/**
+ * Paths anyone can open. API routes check their own auth (cookies or keys).
+ * The manifest must be public so the browser can read it to install the app.
+ */
+export function isPublicPath(path: string): boolean {
+  return (
+    path === "/login" ||
+    path === "/manifest.webmanifest" ||
+    path.startsWith("/auth/") ||
+    path.startsWith("/api/")
+  );
 }
 
 function redirectKeepingCookies(to: URL, from: NextResponse): NextResponse {
