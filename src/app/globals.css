@@ -19,10 +19,47 @@
   --area-6: #e0457b;
   --area-7: #4c9a2a;
   --area-8: #8a6d55;
+
+  /* Thin lines and rings in the climb or an area colour are deepened toward
+     the text colour in light mode so they reach 3:1 on cards (LINE_MIX in
+     colors.ts). The glass on the mountain keeps its own fixed text colour. */
+  --line-mix: 77%;
+  --acc-line: color-mix(in srgb, var(--acc) var(--line-mix), var(--ink));
+  --acc-glass: color-mix(in srgb, var(--acc) 78%, #16252e);
 }
 
 :root[data-theme="dark"] {
   --glow-mix: 20%;
+  --line-mix: 100%;
+}
+
+/* Sky glow strength (Settings > Appearance). Normal is the default above. */
+:root[data-glow="off"] {
+  --glow-mix: 0%;
+}
+:root[data-glow="soft"] {
+  --glow-mix: 25%;
+}
+:root[data-theme="dark"][data-glow="soft"] {
+  --glow-mix: 10%;
+}
+:root[data-glow="strong"] {
+  --glow-mix: 70%;
+}
+:root[data-theme="dark"][data-glow="strong"] {
+  --glow-mix: 32%;
+}
+
+/* Text size (Settings > Appearance) scales the whole page evenly, px values
+   included. Anything sized to the screen divides by --zoom to still fit. */
+:root {
+  --zoom: 1;
+}
+:root[data-text="l"] {
+  --zoom: 1.1;
+}
+:root[data-text="xl"] {
+  --zoom: 1.2;
 }
 
 @theme inline {
@@ -56,8 +93,9 @@
 }
 
 body {
+  zoom: var(--zoom);
   background: var(--page);
-  min-height: 100vh;
+  min-height: calc(100dvh / var(--zoom));
   color: var(--ink);
   font-family: var(--font-sans);
   font-size: 16px;
@@ -78,7 +116,7 @@ h3 {
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  min-height: 100dvh;
+  min-height: calc(100dvh / var(--zoom));
   background: var(--bg);
 }
 
@@ -105,12 +143,12 @@ h3 {
 @media (width >= 64rem) {
   .frame {
     grid-template-columns: 84px minmax(0, 1fr);
-    min-height: calc(100dvh - 36px);
+    min-height: calc(100dvh / var(--zoom) - 36px);
     margin: 18px;
     border-radius: 32px;
     box-shadow:
-      0 40px 90px -50px rgb(30 40 50 / 0.45),
-      0 2px 6px rgb(30 40 50 / 0.05);
+      0 40px 90px -50px color-mix(in srgb, var(--ink) 45%, transparent),
+      0 2px 6px color-mix(in srgb, var(--ink) 5%, transparent);
   }
 }
 
@@ -119,18 +157,19 @@ h3 {
   border-radius: 24px;
   background: var(--card);
   box-shadow:
-    0 1px 2px rgb(0 0 0 / 0.03),
-    0 14px 30px -22px rgb(30 40 50 / 0.35);
+    0 1px 2px color-mix(in srgb, var(--ink) 3%, transparent),
+    0 14px 30px -22px color-mix(in srgb, var(--ink) 35%, transparent);
 }
 
 :root[data-theme="dark"] .card {
   box-shadow: 0 0 0 1px var(--line);
 }
 
-/* Frosted glass on the mountain scene. Light at every hour, so its text is dark. */
+/* Frosted glass on the mountain scene. Light at every hour (85% white, even
+   over the night sky), so its text and the climb ring on it stay readable. */
 .glass {
   border-radius: 18px;
-  background: rgb(255 255 255 / 0.72);
+  background: rgb(255 255 255 / 0.85);
   color: #16252e;
   backdrop-filter: blur(10px);
 }
@@ -165,9 +204,17 @@ h3 {
   }
 }
 
+/* Keyboard focus in the palette's colour (checked at 3:1 on cards and the
+   frame). The glass on the mountain is light at every hour, so focus there
+   uses its own dark text colour. */
 :focus-visible {
-  outline: 3px solid var(--acc);
+  outline: 3px solid var(--primary);
   outline-offset: 2px;
+}
+
+.glass:focus-visible,
+.glass :focus-visible {
+  outline-color: #16252e;
 }
 
 /* Text fields get a calm focus instead of the coral ring: a field with its own

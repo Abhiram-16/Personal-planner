@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Urbanist } from "next/font/google";
 import { themeCss } from "@/lib/theme";
+import { LOOK_SCRIPT } from "@/lib/appearance";
 import { THEME_SCRIPT } from "@/lib/theme-pref";
 import "./globals.css";
 
@@ -25,14 +26,16 @@ export const viewport: Viewport = {
   ],
 };
 
-// The theme script sets data-theme on <html> before the first paint, so the
-// server's markup and the browser's differ there on purpose.
+// The theme and look scripts set data-theme, data-palette and friends on
+// <html> before the first paint, so the server's markup and the browser's
+// differ there on purpose.
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${urbanist.variable} h-full antialiased`} suppressHydrationWarning>
       <head>
         <style dangerouslySetInnerHTML={{ __html: themeCss() }} />
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: LOOK_SCRIPT }} />
       </head>
       <body className="min-h-full">{children}</body>
     </html>

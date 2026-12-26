@@ -37,7 +37,7 @@ export function GoogleSignInButton({ next = "/" }: { next?: string }) {
         {pending ? "Opening Google…" : "Continue with Google"}
       </button>
       {error ? (
-        <p role="alert" className="text-sm font-semibold text-acc">
+        <p role="alert" className="text-sm font-semibold text-soft-ink">
           {error}
         </p>
       ) : null}

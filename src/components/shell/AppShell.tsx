@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { Icon } from "@/components/icons";
+import { AppearanceSyncLoader } from "./AppearanceSyncLoader";
 import { Commands } from "./Commands";
 import { Rail } from "./Rail";
 import type { Section } from "./sections";
@@ -44,6 +46,9 @@ export function AppShell({
         </div>
       </div>
       <TabBar current={current} />
+      <Suspense fallback={null}>
+        <AppearanceSyncLoader />
+      </Suspense>
     </>
   );
 }
