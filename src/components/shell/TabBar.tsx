@@ -3,7 +3,7 @@ import { Icon } from "@/components/icons";
 import { SECTIONS, type Section } from "./sections";
 
 /** The phone's floating tab bar. Sections that aren't built yet are dimmed. */
-export function TabBar({ current }: { current: Section["id"] }) {
+export function TabBar({ current }: { current: Section["id"] | "settings" }) {
   return (
     <nav
       aria-label="Sections"

@@ -45,6 +45,28 @@ const PATHS = {
       <path d="M5 4h12l-2.5 4L17 12H5" />
     </>
   ),
+  search: (
+    <>
+      <circle cx="11" cy="11" r="6" />
+      <path d="m20 20-4-4" />
+    </>
+  ),
+  settings: (
+    <>
+      <path d="M4 7h10M18 7h2M4 17h4M12 17h8" />
+      <circle cx="16" cy="7" r="2" />
+      <circle cx="10" cy="17" r="2" />
+    </>
+  ),
+  edit: <path d="M5 19h3L19 8l-3-3L5 16zM14 7l3 3" />,
+  up: <path d="m6 15 6-6 6 6" />,
+  archive: (
+    <>
+      <rect x="4" y="5" width="16" height="4" rx="1" />
+      <path d="M6 9v10h12V9M10 13h4" />
+    </>
+  ),
+  close: <path d="M6 6l12 12M18 6 6 18" />,
   clock: (
     <>
       <circle cx="12" cy="12" r="8" />
