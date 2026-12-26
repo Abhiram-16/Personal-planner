@@ -3,7 +3,7 @@ import { Icon } from "@/components/icons";
 import { SECTIONS, type Section } from "./sections";
 
 /** The laptop's section rail: the Summit mark, then one icon per section. */
-export function Rail({ current }: { current: Section["id"] }) {
+export function Rail({ current }: { current: Section["id"] | "settings" }) {
   return (
     <nav
       aria-label="Sections"
@@ -33,6 +33,15 @@ export function Rail({ current }: { current: Section["id"] }) {
           </span>
         );
       })}
+      <Link
+        href="/settings"
+        aria-current={current === "settings" ? "page" : undefined}
+        className={`group relative mt-auto grid size-12 place-items-center rounded-[15px] transition-colors ${current === "settings" ? "bg-bg text-ink" : "text-rail-ink/75 hover:bg-rail-ink/10 hover:text-rail-ink"}`}
+      >
+        <Icon name="settings" />
+        <Tip>Settings</Tip>
+        <span className="sr-only">Settings</span>
+      </Link>
     </nav>
   );
 }
