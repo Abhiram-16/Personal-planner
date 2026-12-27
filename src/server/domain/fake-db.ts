@@ -2,7 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/server/db/types";
 
 type Call = [method: string, ...args: unknown[]];
-type Result = { data?: unknown; error?: { message: string } | null };
+type Result = { data?: unknown; count?: number | null; error?: { message: string } | null };
 
 /**
  * A stand-in for the Supabase client in unit tests. Every query-builder call
