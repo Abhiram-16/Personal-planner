@@ -8,11 +8,7 @@ export const metadata: Metadata = { title: "Settings · Summit" };
 
 export default function SettingsPage() {
   return (
-    <SettingsFrame
-      current="areas"
-      title="Settings."
-      intro="Shape your areas and habits. Today follows."
-    >
+    <SettingsFrame current="areas" intro="Shape your areas and habits. Today follows.">
       <Suspense fallback={<AreaSettingsSkeleton />}>
         <AreaSettingsLoader />
       </Suspense>

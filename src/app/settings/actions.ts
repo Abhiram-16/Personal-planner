@@ -1,8 +1,15 @@
 "use server";
 
 import { refresh } from "next/cache";
-import type { z } from "zod";
+import { ZodError, type z } from "zod";
 import { requireContext } from "@/server/auth";
+import {
+  createApiKey,
+  type createApiKeyInput,
+  KeyLimitError,
+  revokeApiKey,
+  type revokeApiKeyInput,
+} from "@/server/domain/api-keys";
 import {
   addArea,
   type addAreaInput,
@@ -73,4 +80,33 @@ export async function reorderHabitsAction(input: z.input<typeof reorderInput>) {
  */
 export async function saveAppearanceAction(input: z.input<typeof saveAppearanceInput>) {
   await saveAppearance(await requireContext(), input);
+}
+
+export type CreateKeyResult = { ok: true; key: string } | { ok: false; error: string };
+
+/**
+ * Makes a personal access key and returns it in full, the one time it is
+ * shown. Errors come back as text, since a thrown error's message is hidden
+ * from the browser in production.
+ */
+export async function createApiKeyAction(
+  input: z.input<typeof createApiKeyInput>,
+): Promise<CreateKeyResult> {
+  const ctx = await requireContext();
+  try {
+    const { key } = await createApiKey(ctx, input);
+    refresh();
+    return { ok: true, key };
+  } catch (error) {
+    if (error instanceof KeyLimitError) return { ok: false, error: error.message };
+    if (error instanceof ZodError) {
+      return { ok: false, error: error.issues[0]?.message ?? "Check the name." };
+    }
+    return { ok: false, error: "Couldn't make a key. Check your connection and try again." };
+  }
+}
+
+export async function revokeApiKeyAction(input: z.input<typeof revokeApiKeyInput>) {
+  await revokeApiKey(await requireContext(), input);
+  refresh();
 }
