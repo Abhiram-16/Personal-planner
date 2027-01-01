@@ -13,14 +13,20 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run build",
-    "db:types": "supabase gen types typescript --remote --schema public > src/server/db/types.ts && prettier --write src/server/db/types.ts"
+    "db:types": "supabase gen types typescript --remote --schema public > src/server/db/types.ts && prettier --write src/server/db/types.ts",
+    "signing-key:new": "node scripts/signing-key.mjs new",
+    "signing-key:copy": "node scripts/signing-key.mjs copy"
   },
   "dependencies": {
+    "@modelcontextprotocol/server": "^2.6.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
+    "jose": "^6.3.1",
+    "mcp-handler": "^2.6.0",
     "next": "16.5.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "server-only": "^0.0.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
