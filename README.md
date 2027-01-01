@@ -27,3 +27,8 @@ npm run dev                  # http://localhost:3000
 | `npm test` | Unit tests (Vitest) |
 | `npm run format` | Format with Prettier |
 | `npm run check` | Everything CI runs: format check, lint, typecheck, test, build |
+| `npm run signing-key:new` | Make the private key that signs tokens for the Claude connector (written to `.env.local`, never printed) |
+
+## Claude connector
+
+Claude can read your planner through an MCP server at `/api/mcp`. See [docs/claude-connector.md](docs/claude-connector.md) for how requests are checked, the one-time key setup, and how to connect Claude.
